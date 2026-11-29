@@ -416,6 +416,7 @@ def main():
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
     ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (L19, ogfile2560_hs_s_zv_v1); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before 2026-11-24")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
+    ap.add_argument("--si", action="store_true", help="with apply, applypal25, realrows or realrowspal25 (and their put back): also XAVC S-I 4K at 3840x2560 (I19 / I20; contributed from the FX3 kit, NOT run on a ZV-E1). Not with --no-meta. Never use S-I at 50p / 60p while it is applied (it froze a PAL FX3).")
     ap.add_argument("--active", action="store_true", help="with apply4224, putback4224, realrows or their put back: the sensor step that also covers the SteadyShot Active mode (B5 / B6 for H5 / H6, A5 / A6 for Q5 / Q6; the PAL 4224 state has A5 already). Not run on an NTSC camera yet")
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
@@ -445,6 +446,11 @@ def main():
     with_screen = not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
+    if a.si:
+        si_ok = ("apply", "applypal25", "realrows", "realrowspal25", "putback", "putbackpal25", "realrows-putback", "putbackrealrowspal25")
+        if a.what not in si_ok or a.no_meta:
+            raise SystemExit("--si goes with apply, applypal25, realrows, realrowspal25 or their put back (the 3840 x 2560 states), and not with --no-meta. Nothing was sent.")
+        steps = tuple(x for k in steps for x in ((k, "I19") if k == "M19" else ("I20", k) if k == "M20" else (k,)))
     if a.no_meta:
         steps = tuple({"M19": "L19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
@@ -456,6 +462,10 @@ def main():
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
     fps = "25p (25.00p)" if a.what.endswith("pal25") else "24p (23.98p)"
+    if a.si:
+        say("THE S-I STEP (I19) is ported from the FX3 kit (which recorded on an NTSC and a PAL FX3). On one ZV-E1 (2.02) it recorded XAVC S-I 4K at 3840 x 2560 on PAL (25p) and on NTSC (23.98p):")
+        say("  every frame decoded, High 4:2:2 Intra 10-bit, about 230 Mbps. Both tests used a V60 card with the camera's card-speed check taken off (not part of this kit); the camera asks a V90 card for S-I 4K and that was not tried.")
+        say("  Do NOT use XAVC S-I at 50p or 60p while it is applied: on a PAL FX3 it froze the camera. Record in 4K 24p / 25p only.")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = zv_run.WRITE_STEPS[k]
         p = zv_run.S3 / name

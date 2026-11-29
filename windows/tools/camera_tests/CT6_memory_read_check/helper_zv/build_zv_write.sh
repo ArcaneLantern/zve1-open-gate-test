@@ -60,6 +60,9 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile4224_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_K$L.so"
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile4224r300_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_R$L.so"
 done
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_I$L.so"
+done
 "${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile4224nm_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_J19.so"
 # Output planes (contrib/zv-e1/pal4224/make_dmm_variants.py writes the headers expected_words_dmm7slot_zv_v2..v5.h from D16's v1): N = v5 is the one in use (the HD block's last
 # 3f6 slot becomes an 8 KB spacer, so the HD plane has room for the whole picture); E = v2 (HD plane left alone), F = v3 (HD plane out of the pool), G = v4 (HD plane enlarged to what
@@ -85,4 +88,4 @@ for P in "A ogh2816_zv_pal25a_v1" "B ogh2816_zv_a_v1" "X ogsq_zv_pal25a_v1"; do
   done
 done
 cd "$H"
-for N in L13 L14 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 I19 I20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done

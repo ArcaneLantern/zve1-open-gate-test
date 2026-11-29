@@ -1,0 +1,287 @@
+{
+ "design": "ogfilesi2560_zv_v1",
+ "title": "A 3840 by 2560 file in XAVC S-I 4K (AVC intra 4:2:2 10-bit) at 23.98p and 25p: encoder request, descriptors and profiles; one step on top of the 3840x2560 state",
+ "generated_by": "modding/zve1/build_ogfilesi_zv.py (port of the FX3 kit's build_ogfile_si.py / ogfilesi2560_fx3_v1)",
+ "family": "si",
+ "format": "XAVC S-I 4K (AVC intra)",
+ "raster": [
+  3840,
+  2560
+ ],
+ "rates": [
+  "23.98p",
+  "25p"
+ ],
+ "build": "zve1_202",
+ "goes_with": "the 3840x2560 state (L13, L5 or P5, L16, M19 or L19): one more level 19 step (c19) after M19; its put back c20 before M20",
+ "artifact_sha256": {
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd",
+  "av-cam.bin": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455"
+ },
+ "summary": {
+  "libmpr.so": {
+   "sites": 1,
+   "bytes": 2,
+   "code_sites": 0
+  },
+  "av-cam.bin": {
+   "sites": 16,
+   "bytes": 40,
+   "code_sites": 0
+  }
+ },
+ "sites_by_kind": {
+  "L1-comb": 1,
+  "A1-desc": 4,
+  "A2-profile": 12
+ },
+ "level": "the stock level byte 51 is kept, as the FX3's I19 (which recorded on an FX3); 3840x2560 is 38,400 macroblocks, above Level 5.1's frame size: decoders tried with the FX3's files did not mind",
+ "encoder_cores": "both (UseCore 2), as every stock S-I 4K descriptor",
+ "memory": "no unit-type site: the memory function 0x218e1c gives an intra picture above 8,847,360 pixels unit type 4 (CD 0x486, LD 0x474, ES 0x47a, multi 0x477: the 4K long-GOP class's, in stock; stock S-I 4K takes type 9, CD 0x664 / ES 0x690)",
+ "mp4_headers": "the MP4 writer 0x207d14 sends comb 9 to 0x207f14 -> 0x207d84 and so through M19's 0x207d8c: with M19 an S-I file's tkhd / stsd say 3840x2560 (avc1); with L19 (--no-meta) 3840x2160. Comb 12 (S-I DCI) uses the 4096 case 0x207f3c, untouched",
+ "while_applied": [
+  "XAVC S-I 4K at 24p (NTSC) or 25p (PAL) records 3840x2560; at 30p, 50p, 60p the request says 2560 rows and finds no descriptor: do not use them (on a PAL FX3 S-I 50p with this step froze the camera until a battery pull)",
+  "the bit budget is the menu's (240M / 250M): the same bits for 18.5% more pixels",
+  "the card check is the stock one: XAVC S-I 4K asks an SDXC card of the V90 class at any frame rate",
+  "XAVC S-I HD, S-I DCI and every other format are not touched"
+ ],
+ "descriptors": [
+  {
+   "descriptor": 113,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 13,
+   "f0c": 0,
+   "profile_key": 105205,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51,
+   "picture_bits": 16076800,
+   "bit_rate_millions": 401.9
+  },
+  {
+   "descriptor": 114,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 14,
+   "f0c": 0,
+   "profile_key": 105206,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51,
+   "picture_bits": 16076800,
+   "bit_rate_millions": 385.5
+  },
+  {
+   "descriptor": 116,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 18,
+   "f0c": 0,
+   "profile_key": 105208,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51,
+   "picture_bits": 10080256,
+   "bit_rate_millions": 252.0
+  },
+  {
+   "descriptor": 117,
+   "family": "si",
+   "format": "4:2:2 10-bit intra",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 19,
+   "f0c": 0,
+   "profile_key": 105209,
+   "pred_mode": 0,
+   "use_core": 2,
+   "level_byte": 51,
+   "picture_bits": 10080256,
+   "bit_rate_millions": 241.7
+  }
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2b2dd6",
+   "va": "0x2b2dd6",
+   "old": "7008",
+   "new": "000a",
+   "note": "g_videoParamComb row 9 (XAVC S-I 4K, AVC intra 4:2:2 10-bit): height 2160 -> 2560 (the encoder request's height)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393568",
+   "va": "0xffffffc001393568",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #113 (XAVC S-I 4K, 4:2:2 10-bit, 25p, quality class 13, key 105205, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac0a6",
+   "va": "0xffffffc0013ac0a6",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105205: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac0d8",
+   "va": "0xffffffc0013ac0d8",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105205: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac0f6",
+   "va": "0xffffffc0013ac0f6",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105205: rows for the first encoder core +0x56: 1072 -> 1280 (half the picture in whole 16-row macroblock rows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3935f0",
+   "va": "0xffffffc0013935f0",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #114 (XAVC S-I 4K, 4:2:2 10-bit, 23.98p, quality class 14, key 105206, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac1a6",
+   "va": "0xffffffc0013ac1a6",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105206: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac1d8",
+   "va": "0xffffffc0013ac1d8",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105206: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac1f6",
+   "va": "0xffffffc0013ac1f6",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105206: rows for the first encoder core +0x56: 1072 -> 1280 (half the picture in whole 16-row macroblock rows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393700",
+   "va": "0xffffffc001393700",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #116 (XAVC S-I 4K, 4:2:2 10-bit, 25p, quality class 18, key 105208, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac3a6",
+   "va": "0xffffffc0013ac3a6",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105208: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac3d8",
+   "va": "0xffffffc0013ac3d8",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105208: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac3f6",
+   "va": "0xffffffc0013ac3f6",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105208: rows for the first encoder core +0x56: 1072 -> 1280 (half the picture in whole 16-row macroblock rows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393788",
+   "va": "0xffffffc001393788",
+   "old": "7008",
+   "new": "000a",
+   "note": "descriptor #117 (XAVC S-I 4K, 4:2:2 10-bit, 23.98p, quality class 19, key 105209, UseCore 2): height -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac4a6",
+   "va": "0xffffffc0013ac4a6",
+   "old": "7008",
+   "new": "000a",
+   "note": "profile key 105209: raster height +0x06 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac4d8",
+   "va": "0xffffffc0013ac4d8",
+   "old": "70080000",
+   "new": "000a0000",
+   "note": "profile key 105209: raster height +0x38 -> 2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac4f6",
+   "va": "0xffffffc0013ac4f6",
+   "old": "3004",
+   "new": "0005",
+   "note": "profile key 105209: rows for the first encoder core +0x56: 1072 -> 1280 (half the picture in whole 16-row macroblock rows)",
+   "code": false
+  }
+ ],
+ "status": "built and emulated offline (work notes: matcher, memory function, MP4 writer on stock / M19 / M19 + this; c19 / c20 on a simulated camera); never run on a ZV-E1"
+}
