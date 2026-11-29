@@ -91,6 +91,8 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 | `open_gate_putback_4224x2816_pal25_300mbps`, `..._pal25`, `open_gate_test_real_rows_pal25_putback` | Put the matching PAL state back (preview at 3:2, camera in stills mode). Tested: the camera is then at stock without a battery pull | Yes: memory only |
 | `open_gate_apply_pal25` | **PAL cameras: the default 3840 × 2560 state** (the PAL counterpart of `open_gate_apply`): the sensor step `P5` is the PAL design contributed in `contrib/zv-e1/pal25`, re-verified offline by this kit. Recorded a clean 3840 × 2560 clip on a PAL ZV-E1 (62.9 s, every frame decoded). SteadyShot Off or Standard; with `--active` (`X5`) also Active and Dynamic Active, which use another drive mode (`0x2820`). Active: a 61.9 s clip decoded clean | **Yes: memory only** |
 | `open_gate_putback_pal25` | Puts that state back (preview at 3:2, camera in stills mode; add `--active` if it was applied with it). Tested: stock again without a battery pull | Yes: memory only |
+| `burst80_apply` | **Stills, optional, contributed:** RAW continuous shooting at an 80 ms interval for Hi+ instead of 100 ms (`contrib/zv-e1/burst`; one PAL ZV-E1 measured 12.49 fps over 42 shots). 3 words in the coprocessor's RAM table; independent of the open-gate states. Long bursts, heat, AF and image quality not tested | **Yes: memory only** |
+| `burst80_putback` | Puts the burst interval back | Yes: memory only |
 | `open_gate_putback` | Puts the six steps back, the MP4 header height included (also after an apply with `--no-meta`) | Yes: memory only |
 | `screen_putback` | Puts the two screen steps back | Yes: memory only |
 

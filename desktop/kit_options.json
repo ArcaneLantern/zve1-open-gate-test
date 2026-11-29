@@ -152,6 +152,20 @@
     "realrows-putback"
    ],
    "text": "Put the real-rows test back to stock (press C2 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "RAW burst 80 ms (stills, contributed)",
+   "args": [
+    "burst80"
+   ],
+   "text": "Stills: the Hi+ continuous-shooting interval 100 -> 80 ms (3 words in the coprocessor's RAM table). A contributed design: one PAL ZV-E1 measured 12.49 fps over 42 RAW shots. Long bursts, heat, AF and image quality not tested. Independent of the open-gate states."
+  },
+  {
+   "name": "Put back the RAW burst step",
+   "args": [
+    "burst80-putback"
+   ],
+   "text": "Put the burst interval back to 100 ms."
   }
  ],
  "boxes": [

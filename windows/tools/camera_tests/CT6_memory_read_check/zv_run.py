@@ -61,6 +61,8 @@ WRITE_STEPS = {
     # Built with zig 0.17.1 (clang 22.1.8), not the kit's ziglang (clang 18.1.6): rebuilt with the kit's toolchain the hashes will differ.
     # Run on a ZV-E1 (2026-11-24): M19 three times, M20 once, every step DONE; clips 3840x2560 in stream, tkhd, stsd and VPRF, then 2160 after M20.
     "M19": ("libJit_zv_M19.so", "b365e57f6c85152726c66ff0bdee05cd79faf0a44e31181c268aa035109c45e9", "apply the encoder-side design ogfile2560_hs_s_zv_v2 (101 + 6 sites: v1 and the MP4 header height)"),
+    "T16": ("libJit_zv_T16.so", "2ccaf512357885472ae52f9be1d47bdc3c6b3a02913a62b7b04b73f01954a0bc", "apply burst80_zv_v1 (RAW continuous shooting, the Hi+ interval 100 -> 80 ms in the coprocessor's RAM table at 0x1a08998, 3 words; contrib/zv-e1/burst)"),
+    "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
     "S16": ("libJit_zv_S16.so", "a82430f73be411ce2ea84ba53653d8460ad1855bf153eda83373adab82741683", "apply the screen words lcdfill_zv_v2 (the whole 3:2 picture on the 3:2 rear screen, and the focus-frame rectangles: 5 words)"),
     "S17": ("libJit_zv_S17.so", "86087137ad4e513bd3eb0fdf2a787f794f75ba2df7031c3ec53637927454876c", "put back the screen words lcdfill_zv_v2"),
@@ -115,7 +117,7 @@ WRITE_STEPS = {
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 1100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 

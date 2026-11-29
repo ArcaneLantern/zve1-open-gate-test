@@ -31,6 +31,10 @@ for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_outsz2560_zv_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_L$L.so"
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcdfill_zv_v2.h"' readcheck.c "$SEN" -o "$H/libJit_zv_S$L.so"
 done
+# T = RAW burst interval 100 -> 80 ms (coprocessor RAM table; contrib/zv-e1/burst, contributed; independent of the open-gate states)
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_burst80_zv_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_T$L.so"
+done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_L$L.so"
   # M19 / M20 as pinned in zv_run.py are the contributor's builds (pull request 2; they ran on a ZV-E1): 25,344 bytes, another compiler. This
@@ -85,4 +89,4 @@ for P in "A ogh2816_zv_pal25a_v1" "B ogh2816_zv_a_v1" "X ogsq_zv_pal25a_v1"; do
   done
 done
 cd "$H"
-for N in L13 L14 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 T16 T17 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
