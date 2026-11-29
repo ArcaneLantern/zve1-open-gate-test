@@ -95,6 +95,7 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 | `hevc25_putback` | Puts the HEVC step back | Yes: memory only |
 | `burst80_apply` | **Stills, optional, contributed:** RAW continuous shooting at an 80 ms interval for Hi+ instead of 100 ms (`contrib/zv-e1/burst`; one PAL ZV-E1 measured 12.49 fps over 42 shots). 3 words in the coprocessor's RAM table; independent of the open-gate states. Long bursts, heat, AF and image quality not tested | **Yes: memory only** |
 | `burst80_putback` | Puts the burst interval back | Yes: memory only |
+| `--si` (option of `open_gate_apply`, `open_gate_apply_pal25` and the real-rows tests; also of their put back) | **Optional, new:** adds the step `I19`, so the menu entry XAVC S-I 4K (4:2:2 10-bit, All-Intra) records 3840 × 2560 (`contrib/zv-e1/xavcsi`; ported from the FX3 kit). Tested on one ZV-E1, on PAL 25p and NTSC 24p: every frame decoded, about 230 Mbps. The tests used a V60 card with the card-speed check taken off separately; the camera asks a V90 card for S-I 4K and that was not tried. Never use S-I at 50p or 60p | **Yes: memory only** |
 | `open_gate_putback` | Puts the six steps back, the MP4 header height included (also after an apply with `--no-meta`) | Yes: memory only |
 | `screen_putback` | Puts the two screen steps back | Yes: memory only |
 

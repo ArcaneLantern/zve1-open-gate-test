@@ -117,9 +117,13 @@ WRITE_STEPS = {
     "J19": ("libJit_zv_J19.so", "9a3100c3ca960b3e9103173d95033837c62c8353b65729a5fb8276cab5b11bc7", "apply the encoder-side design ogfile4224nm_zv_v1 (205 + 4 sites, without the MP4 header size)"),
     "R19": ("libJit_zv_R19.so", "05190ab51170b86f62dc1dabb72f749390db7e60de3bf73eaf12c3218b5007dd", "apply the encoder-side design ogfile4224r300_zv_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
+    # I19 / I20 (XAVC S-I 4K at 3840x2560; the FX3 kit's step of the same name, which recorded on an NTSC and a PAL FX3): one more encoder step after M19 in the
+    # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
+    "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
+    "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "I": 2100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
