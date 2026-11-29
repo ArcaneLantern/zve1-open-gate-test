@@ -113,9 +113,13 @@ WRITE_STEPS = {
     "J19": ("libJit_zv_J19.so", "9a3100c3ca960b3e9103173d95033837c62c8353b65729a5fb8276cab5b11bc7", "apply the encoder-side design ogfile4224nm_zv_v1 (205 + 4 sites, without the MP4 header size)"),
     "R19": ("libJit_zv_R19.so", "05190ab51170b86f62dc1dabb72f749390db7e60de3bf73eaf12c3218b5007dd", "apply the encoder-side design ogfile4224r300_zv_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
+    # d36 / d37 / d38: the De-Squeeze Display menu step dsqmenu_zv_v1 (check, apply, put back). Ran on one PAL ZV-E1 on 2026-11-29 (menu, nine choices work in stills and video). (lowercase letter: all capitals are taken)
+    "d36": ("libJit_zv_d36.so", "cef209011b335358a77c2fa894ab8494587c04cde8ba8f911b89e0f777124326", "check (read-only) dsqmenu_zv_v1: every guard and every site, no write"),
+    "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
+    "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "d": 3200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -126,14 +130,15 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

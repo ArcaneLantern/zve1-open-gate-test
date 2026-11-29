@@ -1,0 +1,246 @@
+ld.lld: warning: cannot find entry symbol _start; not setting start address
+static scan of the block code: 12 composed constants >= 0x100000, none of Sony's commit / apply / setter / the unresolved-import chain; positive controls found: dlsym, sony_get, system_mode, vdf_layout
+PASS  get, movie, movie 3:2 / stills 2.4:1: returns the movie state 0, nothing written, Sony's setting not touched
+PASS  get, stills, stills 3:2 / movie 2.4:1: returns the stills state 0, nothing written
+PASS  get, movie, movie 2:1 / stills 2.55:1: returns the movie state 1, nothing written, Sony's setting not touched
+PASS  get, stills, stills 2:1 / movie 2.55:1: returns the stills state 1, nothing written
+PASS  get, movie, movie 2.25:1 / stills 9:8 (1.33x turned): returns the movie state 2, nothing written, Sony's setting not touched
+PASS  get, stills, stills 2.25:1 / movie 9:8 (1.33x turned): returns the stills state 2, nothing written
+PASS  get, movie, movie 2.4:1 / stills 1:1 (1.5x turned): returns the movie state 3, nothing written, Sony's setting not touched
+PASS  get, stills, stills 2.4:1 / movie 1:1 (1.5x turned): returns the stills state 3, nothing written
+PASS  get, movie, movie 2.55:1 / stills 15:16 (1.6x turned): returns the movie state 4, nothing written, Sony's setting not touched
+PASS  get, stills, stills 2.55:1 / movie 15:16 (1.6x turned): returns the stills state 4, nothing written
+PASS  get, movie, movie 9:8 (1.33x turned) / stills 15:17 (1.7x turned): returns the movie state 5, nothing written, Sony's setting not touched
+PASS  get, stills, stills 9:8 (1.33x turned) / movie 15:17 (1.7x turned): returns the stills state 5, nothing written
+PASS  get, movie, movie 1:1 (1.5x turned) / stills 3:2: returns the movie state 6, nothing written, Sony's setting not touched
+PASS  get, stills, stills 1:1 (1.5x turned) / movie 3:2: returns the stills state 6, nothing written
+PASS  get, movie, movie 15:16 (1.6x turned) / stills 2:1: returns the movie state 7, nothing written, Sony's setting not touched
+PASS  get, stills, stills 15:16 (1.6x turned) / movie 2:1: returns the stills state 7, nothing written
+PASS  get, movie, movie 15:17 (1.7x turned) / stills 2.25:1: returns the movie state 8, nothing written, Sony's setting not touched
+PASS  get, stills, stills 15:17 (1.7x turned) / movie 2.25:1: returns the stills state 8, nothing written
+PASS  get while a value is staged (stills): the staged value (6), no coprocessor access
+PASS  set(5) on stills: stages 5
+PASS  set(9): ignored (9 states)
+PASS  commit(3095), movie, both from 3:2 to 3:2: movie and stills lines both at 3:2, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 3:2 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 3:2 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 3:2 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 3:2 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 3:2 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 3:2 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 3:2 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 3:2 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 2:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 2:1 to 2:1: movie and stills lines both at 2:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 2:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 2:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 2:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 2:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 2:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 2:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 2:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 2.25:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 2.25:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 2.25:1 to 2.25:1: movie and stills lines both at 2.25:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 2.25:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 2.25:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 2.25:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 2.25:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 2.25:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 2.25:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 2.4:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 2.4:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 2.4:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 2.4:1 to 2.4:1: movie and stills lines both at 2.4:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 2.4:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 2.4:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 2.4:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 2.4:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 2.4:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 2.55:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 2.55:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 2.55:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 2.55:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 2.55:1 to 2.55:1: movie and stills lines both at 2.55:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 2.55:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 2.55:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 2.55:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 2.55:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 9:8 (1.33x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 9:8 (1.33x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 9:8 (1.33x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 9:8 (1.33x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 9:8 (1.33x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 9:8 (1.33x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 9:8 (1.33x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 9:8 (1.33x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 9:8 (1.33x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 1:1 (1.5x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 1:1 (1.5x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 1:1 (1.5x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 1:1 (1.5x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 1:1 (1.5x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 1:1 (1.5x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 1:1 (1.5x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 1:1 (1.5x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 1:1 (1.5x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 15:16 (1.6x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 15:16 (1.6x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 15:16 (1.6x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 15:16 (1.6x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 15:16 (1.6x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 15:16 (1.6x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 15:16 (1.6x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 15:16 (1.6x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 15:16 (1.6x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), movie, both from 15:17 (1.7x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), movie, both from 15:17 (1.7x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), movie, both from 15:17 (1.7x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), movie, both from 15:17 (1.7x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), movie, both from 15:17 (1.7x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), movie, both from 15:17 (1.7x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), movie, both from 15:17 (1.7x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), movie, both from 15:17 (1.7x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), movie, both from 15:17 (1.7x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 3:2 to 3:2: movie and stills lines both at 3:2, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 3:2 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 3:2 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 3:2 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 3:2 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 3:2 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 3:2 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 3:2 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 3:2 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 2:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 2:1 to 2:1: movie and stills lines both at 2:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 2:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 2:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 2:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 2:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 2:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 2:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 2:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 2.25:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 2.25:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 2.25:1 to 2.25:1: movie and stills lines both at 2.25:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 2.25:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 2.25:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 2.25:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 2.25:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 2.25:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 2.25:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 2.4:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 2.4:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 2.4:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 2.4:1 to 2.4:1: movie and stills lines both at 2.4:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 2.4:1 to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 2.4:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 2.4:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 2.4:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 2.4:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 2.55:1 to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 2.55:1 to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 2.55:1 to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 2.55:1 to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 2.55:1 to 2.55:1: movie and stills lines both at 2.55:1, nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 2.55:1 to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 2.55:1 to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 2.55:1 to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 2.55:1 to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 9:8 (1.33x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 9:8 (1.33x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 9:8 (1.33x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 9:8 (1.33x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 9:8 (1.33x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 9:8 (1.33x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 9:8 (1.33x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 9:8 (1.33x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 9:8 (1.33x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 1:1 (1.5x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 1:1 (1.5x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 1:1 (1.5x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 1:1 (1.5x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 1:1 (1.5x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 1:1 (1.5x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 1:1 (1.5x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 1:1 (1.5x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 1:1 (1.5x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 15:16 (1.6x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 15:16 (1.6x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 15:16 (1.6x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 15:16 (1.6x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 15:16 (1.6x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 15:16 (1.6x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 15:16 (1.6x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 15:16 (1.6x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 15:16 (1.6x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3095), stills, both from 15:17 (1.7x turned) to 3:2: movie and stills lines both at 3:2, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3096), stills, both from 15:17 (1.7x turned) to 2:1: movie and stills lines both at 2:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(3097), stills, both from 15:17 (1.7x turned) to 2.25:1: movie and stills lines both at 2.25:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1505), stills, both from 15:17 (1.7x turned) to 2.4:1: movie and stills lines both at 2.4:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1504), stills, both from 15:17 (1.7x turned) to 2.55:1: movie and stills lines both at 2.55:1, one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1503), stills, both from 15:17 (1.7x turned) to 9:8 (1.33x turned): movie and stills lines both at 9:8 (1.33x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1502), stills, both from 15:17 (1.7x turned) to 1:1 (1.5x turned): movie and stills lines both at 1:1 (1.5x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1501), stills, both from 15:17 (1.7x turned) to 15:16 (1.6x turned): movie and stills lines both at 15:16 (1.6x turned), one layout request; Sony's setting read once (Off), never committed
+PASS  commit(1500), stills, both from 15:17 (1.7x turned) to 15:17 (1.7x turned): movie and stills lines both at 15:17 (1.7x turned), nothing written; Sony's setting read once (Off), never committed
+PASS  commit(1504) in movie with movie 2.25:1 and stills 3:2: both at 2.55:1, one layout request
+PASS  commit(1504) in stills with movie 2.25:1 and stills 3:2: both at 2.55:1, one layout request
+PASS  commit(3095) in movie with movie 2.4:1 and stills 2:1: both at 3:2, one layout request
+PASS  commit(3095) in stills with movie 2.4:1 and stills 2:1: both at 3:2, one layout request
+PASS  commit(1502) in movie with movie 3:2 and stills 2.25:1: both at 1:1 (1.5x turned), one layout request
+PASS  commit(1502) in stills with movie 3:2 and stills 2.25:1: both at 1:1 (1.5x turned), one layout request
+PASS  commit(3096) in movie with movie 2:1 and stills 15:17 (1.7x turned): both at 2:1, one layout request
+PASS  commit(3096) in stills with movie 2:1 and stills 15:17 (1.7x turned): both at 2:1, one layout request
+PASS  commit(3097) in movie with movie 2.4:1 and stills 2.4:1: both at 2.25:1, one layout request
+PASS  commit(3097) in stills with movie 2.4:1 and stills 2.4:1: both at 2.25:1, one layout request
+PASS  turning the stills de-squeeze on (3:2 -> 2.39:1): SF and SK before the switches SJ then SS (last)
+PASS  turning it off (2.39:1 -> 3:2): the switches SS then SJ first, every stills word stock afterwards
+PASS  2.39:1 -> 1.6V: fits 3,3,3 -> 2,2,2 and SK n/d 16/15; the switches stay on
+PASS  movie 3:2 -> 2.55:1: line A fit 3 and line B moveq 20/51 (the conditional form kept), the three movie entries (0, 99, 640, 282)
+PASS  commit in playback (system mode 4): refused, nothing read, Sony's setting not touched
+PASS  commit(3094) on stills, not one of ours: refused (0), nothing read, Sony's setting not touched
+PASS  commit(3098) on stills, not one of ours: refused (0), nothing read, Sony's setting not touched
+PASS  commit(1499) on stills, not one of ours: refused (0), nothing read, Sony's setting not touched
+PASS  commit(1506) on stills, not one of ours: refused (0), nothing read, Sony's setting not touched
+PASS  commit(0) on stills, not one of ours: refused (0), nothing read, Sony's setting not touched
+PASS  avail: 0 in movie and on stills, 1 in playback (4) and in other modes (0, 6)
+PASS  cond (the borrowed rows' condition): 1, no call, nothing read or made
+PASS  stills, without the screen step (line A 3 and the movie entries stock): the stills lines are written (1), the movie lines untouched
+PASS  the same in movie: refused (0) for movie, nothing of the movie lines written, the stills lines written
+PASS  line A not as line B's state (fit 3 with a turned-lens line B): movie refused, nothing of A/B/T written
+PASS  a guard of line A not as expected: movie refused, A, B and the movie entries unchanged
+PASS  a guard of line B not as expected: movie refused, A, B and the movie entries unchanged
+PASS  a guard of movie entry T0 not as expected: that entry unchanged, the other two and A/B written
+PASS  a guard of movie entry T1 not as expected: that entry unchanged, the other two and A/B written
+PASS  a guard of SS not as expected (stills): no stills word written (every stills line checked first); movie written all the same; returns 0
+PASS  a guard of SF not as expected (stills): no stills word written (every stills line checked first); movie written all the same; returns 0
+PASS  a guard of SK not as expected (stills): no stills word written (every stills line checked first); movie written all the same; returns 0
+PASS  a guard of SJ not as expected (stills): no stills word written (every stills line checked first); movie written all the same; returns 0
+PASS  stills constants SK in no known state: stills untouched, get shows 0 (3:2)
+PASS  a half-written earlier attempt (stills 2.39:1 with the shortcut still off): the next choice finishes it (switches on)
+PASS  the write of the line holding B and SK fails (2:1 -> 1.33V, stills): returns 0; line A left at the target (fit 2, as lcdcycle leaves it), B and SK still 2:1's, SF written (2, 2, 2), the switches unchanged, one layout request
+PASS  _Z9dmm_allocjPj fails: commit returns 0, nothing changed, nothing left mapped or open
+PASS  sen_dma_transfer fails: commit returns 0, nothing changed, nothing left mapped or open
+PASS  alloc fails: commit returns 0, nothing changed, nothing left mapped or open
+PASS  a write is lost (read back differs): commit returns 0
+PASS  stills 3:2 -> 1.5V: the first table's entry 5 (two one-word descriptors ST0 / ST0b) shares T0's 64-byte line and ST1 shares T1's line on this build; each descriptor holds its words (107, 0, 426, 480) in the entry, written without undoing the other
+PASS  movie, Sony's De-Squeeze reads on (1.3x): Sony's getter called once (read-only), before the first coprocessor access, nothing of Sony's commit / apply / setter executed, the setting left on (native 1), recorded (word 6 = 1, word 7 = 1); our lines written all the same
+PASS  stills, Sony's De-Squeeze reads on (1.3x): Sony's getter called once (read-only), before the first coprocessor access, nothing of Sony's commit / apply / setter executed, the setting left on (native 1), recorded (word 6 = 1, word 7 = 1); our lines written all the same
+PASS  Sony's De-Squeeze reads on (2.0x) and the choice is the state the lines hold already: left alone, recorded, nothing written, nothing of Sony's commit executed
+PASS  Sony's De-Squeeze reads Off: recorded as 0 (word 6 = 0, word 7 = 0), getter once, nothing of Sony's commit executed
+PASS  Sony's getter not the file's code: not called (native 2), our lines written all the same
+PASS  avail, get, set and cond never call Sony's getter, commit, apply or setter
+PASS  labels (first call, on stills): the 6 records ['2.25:1', '2.55:1', '1.33V', '1.5V', '1.6V', '1.7V'] in order, each RecordPtr in the data page, each id into its row's text and help (data segment) through /proc/self/mem
+PASS  labels: later calls make nothing
+PASS  labels: one row not as expected: state 4, no record made, nothing written
+PASS  labels: the rows hold an earlier block's runtime ids: replaced by new ones (state 1)
+PASS  labels: the second record cannot be made: state 3, avail still answers (0 in movie), no descriptor left open
+PASS  labels: libObj not the expected code: state 2, avail still answers (0 in movie), no descriptor left open
+PASS  labels: dlsym does not find sys_getInstance: state 2, avail still answers (0 in movie), no descriptor left open
+PASS  labels: the resource manager is not set up: state 3, avail still answers (0 in movie), no descriptor left open
+PASS  labels: its table is null: state 3, avail still answers (0 in movie), no descriptor left open
+PASS  labels: the maker returns an id of another kind: state 3, avail still answers (0 in movie), no descriptor left open
+PASS  labels: /proc/self/mem cannot be opened: state 5, avail still answers (0 in movie), no descriptor left open
+PASS  labels: the write is short: state 5, avail still answers (0 in movie), no descriptor left open
+PASS  labels: the second record fails: the first row written, the others the file's
+dsqmenu_zv_v1: block 5960 bytes (code 4296, rows at 0x10d0, 11 descriptors, 220 pool words); 3 custom-key sites, 19 row sites, 4 leaf sites, 12 label slots, 20 pointers, 8 tree values; 243 emulated cases pass

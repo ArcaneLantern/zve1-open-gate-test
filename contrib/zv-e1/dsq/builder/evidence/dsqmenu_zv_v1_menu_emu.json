@@ -1,0 +1,837 @@
+{
+ "about": "build/emu_dsq_menu_c2.py design:dsqmenu_zv_v1: the design's real sites and block in Sony's menu code (zve1_202)",
+ "runs": [
+  {
+   "state": "design:dsqmenu_zv_v1",
+   "system_mode": 3,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [
+    3095,
+    3096,
+    3097,
+    1505,
+    1504,
+    1503,
+    1502,
+    1501,
+    1500
+   ],
+   "vfn53_shown": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 1012,
+    "1500": 1012
+   },
+   "vfn354_availability": 0,
+   "enter_vfn12": {
+    "3095": [
+     [
+      "commit",
+      3095
+     ]
+    ],
+    "3096": [
+     [
+      "commit",
+      3096
+     ]
+    ],
+    "3097": [
+     [
+      "commit",
+      3097
+     ]
+    ],
+    "1505": [
+     [
+      "commit",
+      1505
+     ]
+    ],
+    "1504": [
+     [
+      "commit",
+      1504
+     ]
+    ],
+    "1503": [
+     [
+      "commit",
+      1503
+     ]
+    ],
+    "1502": [
+     [
+      "commit",
+      1502
+     ]
+    ],
+    "1501": [
+     [
+      "commit",
+      1501
+     ]
+    ],
+    "1500": [
+     [
+      "commit",
+      1500
+     ]
+    ]
+   },
+   "pick_vfn8": {
+    "3095": [
+     [
+      "set",
+      0
+     ]
+    ],
+    "3096": [
+     [
+      "set",
+      1
+     ]
+    ],
+    "3097": [
+     [
+      "set",
+      2
+     ]
+    ],
+    "1505": [
+     [
+      "set",
+      3
+     ]
+    ],
+    "1504": [
+     [
+      "set",
+      4
+     ]
+    ],
+    "1503": [
+     [
+      "set",
+      5
+     ]
+    ],
+    "1502": [
+     [
+      "set",
+      6
+     ]
+    ],
+    "1501": [
+     [
+      "set",
+      7
+     ]
+    ],
+    "1500": [
+     [
+      "set",
+      8
+     ]
+    ]
+   },
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": true,
+     "n": 135,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0x9": {
+     "has_1012": true,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xd": {
+     "has_1012": true,
+     "n": 138,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xe": {
+     "has_1012": true,
+     "n": 114,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0xf": {
+     "has_1012": true,
+     "n": 102,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0x13": {
+     "has_1012": true,
+     "n": 117,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x21600a0",
+   "vfn140_menu_id": {
+    "0x21600a0": 1012,
+    "0x21600a1": 1012
+   },
+   "vfn73_disabled": 0,
+   "vfn34_screen": "0xc5",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ]
+  },
+  {
+   "state": "design:dsqmenu_zv_v1",
+   "system_mode": 2,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [
+    3095,
+    3096,
+    3097,
+    1505,
+    1504,
+    1503,
+    1502,
+    1501,
+    1500
+   ],
+   "vfn53_shown": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 1012,
+    "1500": 1012
+   },
+   "vfn354_availability": 0,
+   "enter_vfn12": {
+    "3095": [
+     [
+      "commit",
+      3095
+     ]
+    ],
+    "3096": [
+     [
+      "commit",
+      3096
+     ]
+    ],
+    "3097": [
+     [
+      "commit",
+      3097
+     ]
+    ],
+    "1505": [
+     [
+      "commit",
+      1505
+     ]
+    ],
+    "1504": [
+     [
+      "commit",
+      1504
+     ]
+    ],
+    "1503": [
+     [
+      "commit",
+      1503
+     ]
+    ],
+    "1502": [
+     [
+      "commit",
+      1502
+     ]
+    ],
+    "1501": [
+     [
+      "commit",
+      1501
+     ]
+    ],
+    "1500": [
+     [
+      "commit",
+      1500
+     ]
+    ]
+   },
+   "pick_vfn8": {
+    "3095": [
+     [
+      "set",
+      0
+     ]
+    ],
+    "3096": [
+     [
+      "set",
+      1
+     ]
+    ],
+    "3097": [
+     [
+      "set",
+      2
+     ]
+    ],
+    "1505": [
+     [
+      "set",
+      3
+     ]
+    ],
+    "1504": [
+     [
+      "set",
+      4
+     ]
+    ],
+    "1503": [
+     [
+      "set",
+      5
+     ]
+    ],
+    "1502": [
+     [
+      "set",
+      6
+     ]
+    ],
+    "1501": [
+     [
+      "set",
+      7
+     ]
+    ],
+    "1500": [
+     [
+      "set",
+      8
+     ]
+    ]
+   },
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": true,
+     "n": 135,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0x9": {
+     "has_1012": true,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xd": {
+     "has_1012": true,
+     "n": 138,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xe": {
+     "has_1012": true,
+     "n": 114,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0xf": {
+     "has_1012": true,
+     "n": 102,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0x13": {
+     "has_1012": true,
+     "n": 117,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x21600a0",
+   "vfn140_menu_id": {
+    "0x21600a0": 1012,
+    "0x21600a1": 1012
+   },
+   "vfn73_disabled": 0,
+   "vfn34_screen": "0xc5",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ]
+  },
+  {
+   "state": "design:dsqmenu_zv_v1",
+   "system_mode": 4,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [
+    3095,
+    3096,
+    3097,
+    1505,
+    1504,
+    1503,
+    1502,
+    1501,
+    1500
+   ],
+   "vfn53_shown": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 1012,
+    "1500": 1012
+   },
+   "vfn354_availability": 1,
+   "enter_vfn12": {
+    "3095": [],
+    "3096": [],
+    "3097": [],
+    "1505": [],
+    "1504": [],
+    "1503": [],
+    "1502": [],
+    "1501": [],
+    "1500": []
+   },
+   "pick_vfn8": {
+    "3095": [],
+    "3096": [],
+    "3097": [],
+    "1505": [],
+    "1504": [],
+    "1503": [],
+    "1502": [],
+    "1501": [],
+    "1500": []
+   },
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": true,
+     "n": 135,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0x9": {
+     "has_1012": true,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xd": {
+     "has_1012": true,
+     "n": 138,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xe": {
+     "has_1012": true,
+     "n": 114,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0xf": {
+     "has_1012": true,
+     "n": 102,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0x13": {
+     "has_1012": true,
+     "n": 117,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x21600a0",
+   "vfn140_menu_id": {
+    "0x21600a0": 1012,
+    "0x21600a1": 1012
+   },
+   "vfn73_disabled": 1,
+   "vfn34_screen": "0xc5",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ]
+  }
+ ],
+ "real_commit": {
+  "trace": [
+   [
+    "commit",
+    1505
+   ]
+  ],
+  "sony_calls": [
+   [
+    "sony_get",
+    132352184
+   ]
+  ],
+  "error": null,
+  "native_word_after": 1,
+  "data_page": [
+   0,
+   0,
+   1,
+   99,
+   2,
+   0,
+   1,
+   1
+  ],
+  "already_off": {
+   "sony_calls": [
+    "sony_get"
+   ],
+   "data_page": [
+    0,
+    0,
+    1,
+    99,
+    2,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "checks": [
+  {
+   "check": "dsqmenu_zv_v1, movie: the page lists [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], each shown",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie, the camera's inhibit bytes set: no choice greyed (the block's availability), the item available",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie: the alias check passes for all nine, the donors in group 1012",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie: Enter on each of the nine calls the block's commit(its alias)",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie: pick calls the block's set(0..8) in order",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie: in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, movie: the key's events map back to 1012, not disabled, the key opens screen 0xc5",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: the page lists [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], each shown",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills, the camera's inhibit bytes set: no choice greyed (the block's availability), the item available",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: the alias check passes for all nine, the donors in group 1012",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: Enter on each of the nine calls the block's commit(its alias)",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: pick calls the block's set(0..8) in order",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, stills: the key's events map back to 1012, not disabled, the key opens screen 0xc5",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1: Sony's menu code reads only +0x00, +0x04 and +0x60 of the leaf's row array (the block's copy, whose function pointers hold the file's unrelocated bytes): ['0x0', '0x60']",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1, playback (4): every choice greyed, Enter refused (the block's commit not called), the key function disabled",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1: Enter on 1505 with Sony's De-Squeeze on (its model word 1): the block's commit calls only Sony's read-only getter; Sony's commit and apply are NEVER called (the ZV-E1 rule: its native apply path may reach an unresolved import); Sony's setting is left as it was (word still 1); data page native 1, commits 1",
+   "ok": true
+  },
+  {
+   "check": "dsqmenu_zv_v1: Enter with Sony's De-Squeeze already Off: only Sony's getter is called (native 0)",
+   "ok": true
+  }
+ ]
+}

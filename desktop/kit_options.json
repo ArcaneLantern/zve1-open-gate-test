@@ -152,6 +152,20 @@
     "realrows-putback"
    ],
    "text": "Put the real-rows test back to stock (press C2 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "De-Squeeze Display menu item",
+   "args": [
+    "dsqmenu"
+   ],
+   "text": "Adds the item De-Squeeze Display to Display Option (stills and movie) with nine ratio choices, also usable on a custom key. Apply an open-gate state first. Tested on one ZV-E1 (PAL and NTSC); Sony's own De-Squeeze setting is never touched."
+  },
+  {
+   "name": "Put back the De-Squeeze Display menu item",
+   "args": [
+    "dsqmenu-putback"
+   ],
+   "text": "Puts the menu rows back to stock."
   }
  ],
  "boxes": [

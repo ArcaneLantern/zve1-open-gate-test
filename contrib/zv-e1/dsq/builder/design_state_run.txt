@@ -1,0 +1,23 @@
+design:dsqmenu_zv_v1 3 {"state": "design:dsqmenu_zv_v1", "system_mode": 3, "column": 13, "leaf_of_group_1012": "0x54e2ea8", "listed": [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], "vfn53_shown": {"3095": 1, "3096": 1, "3097": 1, "1505": 1, "1504": 1, "1503": 1, "1502": 1, "1501": 1, "1500": 1}, "vfn224": {"3095"
+design:dsqmenu_zv_v1 2 {"state": "design:dsqmenu_zv_v1", "system_mode": 2, "column": 13, "leaf_of_group_1012": "0x54e2ea8", "listed": [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], "vfn53_shown": {"3095": 1, "3096": 1, "3097": 1, "1505": 1, "1504": 1, "1503": 1, "1502": 1, "1501": 1, "1500": 1}, "vfn224": {"3095"
+design:dsqmenu_zv_v1 4 {"state": "design:dsqmenu_zv_v1", "system_mode": 4, "column": 13, "leaf_of_group_1012": "0x54e2ea8", "listed": [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], "vfn53_shown": {"3095": 1, "3096": 1, "3097": 1, "1505": 1, "1504": 1, "1503": 1, "1502": 1, "1501": 1, "1500": 1}, "vfn224": {"3095"
+PASS  dsqmenu_zv_v1, movie: the page lists [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], each shown
+PASS  dsqmenu_zv_v1, movie, the camera's inhibit bytes set: no choice greyed (the block's availability), the item available
+PASS  dsqmenu_zv_v1, movie: the alias check passes for all nine, the donors in group 1012
+PASS  dsqmenu_zv_v1, movie: Enter on each of the nine calls the block's commit(its alias)
+PASS  dsqmenu_zv_v1, movie: pick calls the block's set(0..8) in order
+PASS  dsqmenu_zv_v1, movie: in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged
+PASS  dsqmenu_zv_v1, movie: the key's events map back to 1012, not disabled, the key opens screen 0xc5
+PASS  dsqmenu_zv_v1, stills: the page lists [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500], each shown
+PASS  dsqmenu_zv_v1, stills, the camera's inhibit bytes set: no choice greyed (the block's availability), the item available
+PASS  dsqmenu_zv_v1, stills: the alias check passes for all nine, the donors in group 1012
+PASS  dsqmenu_zv_v1, stills: Enter on each of the nine calls the block's commit(its alias)
+PASS  dsqmenu_zv_v1, stills: pick calls the block's set(0..8) in order
+PASS  dsqmenu_zv_v1, stills: in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged
+PASS  dsqmenu_zv_v1, stills: the key's events map back to 1012, not disabled, the key opens screen 0xc5
+PASS  dsqmenu_zv_v1: Sony's menu code reads only +0x00, +0x04 and +0x60 of the leaf's row array (the block's copy, whose function pointers hold the file's unrelocated bytes): ['0x0', '0x60']
+PASS  dsqmenu_zv_v1, playback (4): every choice greyed, Enter refused (the block's commit not called), the key function disabled
+real commit: {"trace": [["commit", 1505]], "sony_calls": [["sony_get", 132352184]], "error": null, "native_word_after": 1, "data_page": [0, 0, 1, 99, 2, 0, 1, 1]}
+PASS  dsqmenu_zv_v1: Enter on 1505 with Sony's De-Squeeze on (its model word 1): the block's commit calls only Sony's read-only getter; Sony's commit and apply are NEVER called (the ZV-E1 rule: its native apply path may reach an unresolved import); Sony's setting is left as it was (word still 1); data page native 1, commits 1
+PASS  dsqmenu_zv_v1: Enter with Sony's De-Squeeze already Off: only Sony's getter is called (native 0)
+dsqmenu_zv_v1 on zve1_202: all 18 checks passed

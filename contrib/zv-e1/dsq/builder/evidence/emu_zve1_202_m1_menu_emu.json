@@ -1,0 +1,1582 @@
+{
+ "about": "Sony's menu code of the A7C II 2.01 (a7c2_201) over its own start-up containers in Unicorn: stage M1 of modding/A7C2_PORT_DSQMENU.md.",
+ "runs": [
+  {
+   "state": "stock",
+   "system_mode": 3,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [],
+   "vfn53_shown": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 411,
+    "1500": 411
+   },
+   "vfn354_availability": 1,
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": false,
+     "n": 134,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0x9": {
+     "has_1012": false,
+     "n": 112,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0xd": {
+     "has_1012": false,
+     "n": 137,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0xe": {
+     "has_1012": false,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    },
+    "0xf": {
+     "has_1012": false,
+     "n": 101,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    },
+    "0x13": {
+     "has_1012": false,
+     "n": 116,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {
+    "3086": 1,
+    "3087": 1
+   },
+   "vfn136_press_event": "0x20000001",
+   "vfn140_menu_id": {
+    "0x21600a0": 2488,
+    "0x21600a1": 2488
+   },
+   "vfn73_disabled": 1,
+   "vfn34_screen": "0x2cf",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ]
+  },
+  {
+   "state": "stock",
+   "system_mode": 2,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [],
+   "vfn53_shown": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 411,
+    "1500": 411
+   },
+   "vfn354_availability": 1,
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": false,
+     "n": 134,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0x9": {
+     "has_1012": false,
+     "n": 112,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0xd": {
+     "has_1012": false,
+     "n": 137,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010
+     ]
+    },
+    "0xe": {
+     "has_1012": false,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    },
+    "0xf": {
+     "has_1012": false,
+     "n": 101,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    },
+    "0x13": {
+     "has_1012": false,
+     "n": 116,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x20000001",
+   "vfn140_menu_id": {
+    "0x21600a0": 2488,
+    "0x21600a1": 2488
+   },
+   "vfn73_disabled": 1,
+   "vfn34_screen": "0x2cf",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ]
+  },
+  {
+   "state": "planned",
+   "system_mode": 3,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [
+    3095,
+    3096,
+    3097,
+    1505,
+    1504,
+    1503,
+    1502,
+    1501,
+    1500
+   ],
+   "vfn53_shown": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 1012,
+    "1500": 1012
+   },
+   "vfn354_availability": 0,
+   "enter_vfn12": {
+    "3095": [
+     [
+      "commit",
+      3095
+     ]
+    ],
+    "3096": [
+     [
+      "commit",
+      3096
+     ]
+    ],
+    "3097": [
+     [
+      "commit",
+      3097
+     ]
+    ],
+    "1505": [
+     [
+      "commit",
+      1505
+     ]
+    ],
+    "1504": [
+     [
+      "commit",
+      1504
+     ]
+    ],
+    "1503": [
+     [
+      "commit",
+      1503
+     ]
+    ],
+    "1502": [
+     [
+      "commit",
+      1502
+     ]
+    ],
+    "1501": [
+     [
+      "commit",
+      1501
+     ]
+    ],
+    "1500": [
+     [
+      "commit",
+      1500
+     ]
+    ]
+   },
+   "pick_vfn8": {
+    "3095": [
+     [
+      "set",
+      0
+     ]
+    ],
+    "3096": [
+     [
+      "set",
+      1
+     ]
+    ],
+    "3097": [
+     [
+      "set",
+      2
+     ]
+    ],
+    "1505": [
+     [
+      "set",
+      3
+     ]
+    ],
+    "1504": [
+     [
+      "set",
+      4
+     ]
+    ],
+    "1503": [
+     [
+      "set",
+      5
+     ]
+    ],
+    "1502": [
+     [
+      "set",
+      6
+     ]
+    ],
+    "1501": [
+     [
+      "set",
+      7
+     ]
+    ],
+    "1500": [
+     [
+      "set",
+      8
+     ]
+    ]
+   },
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": true,
+     "n": 135,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0x9": {
+     "has_1012": true,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xd": {
+     "has_1012": true,
+     "n": 138,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xe": {
+     "has_1012": true,
+     "n": 114,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0xf": {
+     "has_1012": true,
+     "n": 102,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0x13": {
+     "has_1012": true,
+     "n": 117,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x21600a0",
+   "vfn140_menu_id": {
+    "0x21600a0": 1012,
+    "0x21600a1": 1012
+   },
+   "vfn73_disabled": 0,
+   "vfn34_screen": "0xc5",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ],
+   "sites": [
+    [
+     "option 1505 +0x58 condition -> ours (returns 1)",
+     "0x54752d0",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1505 +0x60 value -> 3",
+     "0x54752d8",
+     "1c000000",
+     "03000000"
+    ],
+    [
+     "option 1505 +0x64 setting 0x619 -> 0x7c3",
+     "0x54752dc",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1504 +0x58 condition -> ours (returns 1)",
+     "0x5475218",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1504 +0x60 value -> 4",
+     "0x5475220",
+     "1b000000",
+     "04000000"
+    ],
+    [
+     "option 1504 +0x64 setting 0x619 -> 0x7c3",
+     "0x5475224",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1503 +0x58 condition -> ours (returns 1)",
+     "0x5475160",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1503 +0x60 value -> 5",
+     "0x5475168",
+     "1a000000",
+     "05000000"
+    ],
+    [
+     "option 1503 +0x64 setting 0x619 -> 0x7c3",
+     "0x547516c",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1502 +0x58 condition -> ours (returns 1)",
+     "0x54750a8",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1502 +0x60 value -> 6",
+     "0x54750b0",
+     "19000000",
+     "06000000"
+    ],
+    [
+     "option 1502 +0x64 setting 0x619 -> 0x7c3",
+     "0x54750b4",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1501 +0x58 condition -> ours (returns 1)",
+     "0x5474ff0",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1501 +0x60 value -> 7",
+     "0x5474ff8",
+     "18000000",
+     "07000000"
+    ],
+    [
+     "option 1501 +0x64 setting 0x619 -> 0x7c3",
+     "0x5474ffc",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1500 +0x58 condition -> ours (returns 1)",
+     "0x5474f38",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1500 +0x60 value -> 8",
+     "0x5474f40",
+     "17000000",
+     "08000000"
+    ],
+    [
+     "option 1500 +0x64 setting 0x619 -> 0x7c3",
+     "0x5474f44",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 3095 +0x36 column-13 flag on",
+     "0x54818f6",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3095 +0x98 inhibit -> ours (availability)",
+     "0x5481958",
+     "4c15ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 3096 +0x36 column-13 flag on",
+     "0x54819ae",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3096 +0x98 inhibit -> ours (availability)",
+     "0x5481a10",
+     "1415ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 3097 +0x36 column-13 flag on",
+     "0x5481a66",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3097 +0x98 inhibit -> ours (availability)",
+     "0x5481ac8",
+     "dc14ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1505 +0x36 column-13 flag on",
+     "0x54752ae",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1505 +0x98 inhibit -> ours (availability)",
+     "0x5475310",
+     "24fbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1504 +0x36 column-13 flag on",
+     "0x54751f6",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1504 +0x98 inhibit -> ours (availability)",
+     "0x5475258",
+     "5cfbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1503 +0x36 column-13 flag on",
+     "0x547513e",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1503 +0x98 inhibit -> ours (availability)",
+     "0x54751a0",
+     "94fbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1502 +0x36 column-13 flag on",
+     "0x5475086",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1502 +0x98 inhibit -> ours (availability)",
+     "0x54750e8",
+     "ccfbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1501 +0x36 column-13 flag on",
+     "0x5474fce",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1501 +0x98 inhibit -> ours (availability)",
+     "0x5475030",
+     "04fccf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1500 +0x36 column-13 flag on",
+     "0x5474f16",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1500 +0x98 inhibit -> ours (availability)",
+     "0x5474f78",
+     "3cfccf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "group tree: option 1505 411 -> 1012",
+     "0x10099ee4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1504 411 -> 1012",
+     "0x10099ea4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1503 411 -> 1012",
+     "0x10099e64",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1502 411 -> 1012",
+     "0x10099e24",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1501 411 -> 1012",
+     "0x10099de4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1500 411 -> 1012",
+     "0x10099da4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "event tree: 0x21600a0 999 -> 1012",
+     "0x100ee324",
+     "e7030000",
+     "f4030000"
+    ],
+    [
+     "event tree: 0x21600a1 999 -> 1012",
+     "0x100ee364",
+     "e7030000",
+     "f4030000"
+    ],
+    [
+     "leaf +0x58 rows -> our nine-row array",
+     "0x54e2f00",
+     "c018480500000000",
+     "0004004000000000"
+    ],
+    [
+     "leaf +0x78 -> ours (get)",
+     "0x54e2f20",
+     "8415ce0100000000",
+     "2000004000000000"
+    ],
+    [
+     "leaf +0x80 -> ours (set)",
+     "0x54e2f28",
+     "1ce6d40100000000",
+     "3000004000000000"
+    ],
+    [
+     "leaf +0x88 -> ours (commit)",
+     "0x54e2f30",
+     "e01ad60100000000",
+     "4000004000000000"
+    ],
+    [
+     "leaf +0xa8 -> ours (avail)",
+     "0x54e2f50",
+     "a414ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "leaf +0x18/+0x1c events -> Viewfinder Magnifi.'s",
+     "0x54e2ec0",
+     "0100002001000020",
+     "a0001602a1001602"
+    ],
+    [
+     "leaf +0x24 key screen 0x48b -> 0xc5",
+     "0x54e2ecc",
+     "8b040000",
+     "c5000000"
+    ],
+    [
+     "leaf +0x46 column-13 flag on",
+     "0x54e2eee",
+     "0000",
+     "0100"
+    ],
+    [
+     "leaf +0x54 count 3 -> 9",
+     "0x54e2efc",
+     "03000000",
+     "09000000"
+    ],
+    [
+     "custom key: Display Option slot 4 = data index 0x3f5",
+     "0x3b1a9c4",
+     "00000000",
+     "f5030000"
+    ],
+    [
+     "custom key: slot 4 column-13 key types = Gamma Disp. Assist Typ.'s (stills 8, 9, 0xd; movie 0xe, 0xf, 0x13)",
+     "0x3b1aa7e",
+     "0000000000000000000000000000",
+     "0101000000010101000000010000"
+    ],
+    [
+     "custom key: Display Option count 4 -> 5 (last)",
+     "0x3b1a580",
+     "04000000",
+     "05000000"
+    ]
+   ]
+  },
+  {
+   "state": "planned",
+   "system_mode": 2,
+   "column": 13,
+   "leaf_of_group_1012": "0x54e2ea8",
+   "listed": [
+    3095,
+    3096,
+    3097,
+    1505,
+    1504,
+    1503,
+    1502,
+    1501,
+    1500
+   ],
+   "vfn53_shown": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn224": {
+    "3095": 1,
+    "3096": 1,
+    "3097": 1,
+    "1505": 1,
+    "1504": 1,
+    "1503": 1,
+    "1502": 1,
+    "1501": 1,
+    "1500": 1
+   },
+   "vfn74_greyed": {
+    "3095": 0,
+    "3096": 0,
+    "3097": 0,
+    "1505": 0,
+    "1504": 0,
+    "1503": 0,
+    "1502": 0,
+    "1501": 0,
+    "1500": 0
+   },
+   "group_of": {
+    "3095": 1012,
+    "1505": 1012,
+    "1500": 1012
+   },
+   "vfn354_availability": 0,
+   "enter_vfn12": {
+    "3095": [
+     [
+      "commit",
+      3095
+     ]
+    ],
+    "3096": [
+     [
+      "commit",
+      3096
+     ]
+    ],
+    "3097": [
+     [
+      "commit",
+      3097
+     ]
+    ],
+    "1505": [
+     [
+      "commit",
+      1505
+     ]
+    ],
+    "1504": [
+     [
+      "commit",
+      1504
+     ]
+    ],
+    "1503": [
+     [
+      "commit",
+      1503
+     ]
+    ],
+    "1502": [
+     [
+      "commit",
+      1502
+     ]
+    ],
+    "1501": [
+     [
+      "commit",
+      1501
+     ]
+    ],
+    "1500": [
+     [
+      "commit",
+      1500
+     ]
+    ]
+   },
+   "pick_vfn8": {
+    "3095": [
+     [
+      "set",
+      0
+     ]
+    ],
+    "3096": [
+     [
+      "set",
+      1
+     ]
+    ],
+    "3097": [
+     [
+      "set",
+      2
+     ]
+    ],
+    "1505": [
+     [
+      "set",
+      3
+     ]
+    ],
+    "1504": [
+     [
+      "set",
+      4
+     ]
+    ],
+    "1503": [
+     [
+      "set",
+      5
+     ]
+    ],
+    "1502": [
+     [
+      "set",
+      6
+     ]
+    ],
+    "1501": [
+     [
+      "set",
+      7
+     ]
+    ],
+    "1500": [
+     [
+      "set",
+      8
+     ]
+    ]
+   },
+   "custom_key_lists": {
+    "0x8": {
+     "has_1012": true,
+     "n": 135,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0x9": {
+     "has_1012": true,
+     "n": 113,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xd": {
+     "has_1012": true,
+     "n": 138,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1012
+     ]
+    },
+    "0xe": {
+     "has_1012": true,
+     "n": 114,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0xf": {
+     "has_1012": true,
+     "n": 102,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    },
+    "0x13": {
+     "has_1012": true,
+     "n": 117,
+     "display_option_ids": [
+      1331,
+      1332,
+      1010,
+      1333,
+      1012
+     ]
+    }
+   },
+   "fn_menu_lists": {
+    "0x1b": {
+     "has_1012": false,
+     "n": 69,
+     "display_option_ids": [
+      1009,
+      1010
+     ]
+    },
+    "0x1c": {
+     "has_1012": false,
+     "n": 70,
+     "display_option_ids": [
+      1009,
+      1010,
+      1011
+     ]
+    },
+    "0x1d": {
+     "has_1012": false,
+     "n": 0,
+     "display_option_ids": []
+    }
+   },
+   "alias_check_reference_group_1009": {},
+   "vfn136_press_event": "0x21600a0",
+   "vfn140_menu_id": {
+    "0x21600a0": 1012,
+    "0x21600a1": 1012
+   },
+   "vfn73_disabled": 0,
+   "vfn34_screen": "0xc5",
+   "records": [
+    "0x7e4e4a8",
+    "0x7e4af98"
+   ],
+   "sites": [
+    [
+     "option 1505 +0x58 condition -> ours (returns 1)",
+     "0x54752d0",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1505 +0x60 value -> 3",
+     "0x54752d8",
+     "1c000000",
+     "03000000"
+    ],
+    [
+     "option 1505 +0x64 setting 0x619 -> 0x7c3",
+     "0x54752dc",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1504 +0x58 condition -> ours (returns 1)",
+     "0x5475218",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1504 +0x60 value -> 4",
+     "0x5475220",
+     "1b000000",
+     "04000000"
+    ],
+    [
+     "option 1504 +0x64 setting 0x619 -> 0x7c3",
+     "0x5475224",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1503 +0x58 condition -> ours (returns 1)",
+     "0x5475160",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1503 +0x60 value -> 5",
+     "0x5475168",
+     "1a000000",
+     "05000000"
+    ],
+    [
+     "option 1503 +0x64 setting 0x619 -> 0x7c3",
+     "0x547516c",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1502 +0x58 condition -> ours (returns 1)",
+     "0x54750a8",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1502 +0x60 value -> 6",
+     "0x54750b0",
+     "19000000",
+     "06000000"
+    ],
+    [
+     "option 1502 +0x64 setting 0x619 -> 0x7c3",
+     "0x54750b4",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1501 +0x58 condition -> ours (returns 1)",
+     "0x5474ff0",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1501 +0x60 value -> 7",
+     "0x5474ff8",
+     "18000000",
+     "07000000"
+    ],
+    [
+     "option 1501 +0x64 setting 0x619 -> 0x7c3",
+     "0x5474ffc",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 1500 +0x58 condition -> ours (returns 1)",
+     "0x5474f38",
+     "f4dcd20100000000",
+     "1000004000000000"
+    ],
+    [
+     "option 1500 +0x60 value -> 8",
+     "0x5474f40",
+     "17000000",
+     "08000000"
+    ],
+    [
+     "option 1500 +0x64 setting 0x619 -> 0x7c3",
+     "0x5474f44",
+     "19060000",
+     "c3070000"
+    ],
+    [
+     "option 3095 +0x36 column-13 flag on",
+     "0x54818f6",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3095 +0x98 inhibit -> ours (availability)",
+     "0x5481958",
+     "4c15ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 3096 +0x36 column-13 flag on",
+     "0x54819ae",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3096 +0x98 inhibit -> ours (availability)",
+     "0x5481a10",
+     "1415ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 3097 +0x36 column-13 flag on",
+     "0x5481a66",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 3097 +0x98 inhibit -> ours (availability)",
+     "0x5481ac8",
+     "dc14ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1505 +0x36 column-13 flag on",
+     "0x54752ae",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1505 +0x98 inhibit -> ours (availability)",
+     "0x5475310",
+     "24fbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1504 +0x36 column-13 flag on",
+     "0x54751f6",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1504 +0x98 inhibit -> ours (availability)",
+     "0x5475258",
+     "5cfbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1503 +0x36 column-13 flag on",
+     "0x547513e",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1503 +0x98 inhibit -> ours (availability)",
+     "0x54751a0",
+     "94fbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1502 +0x36 column-13 flag on",
+     "0x5475086",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1502 +0x98 inhibit -> ours (availability)",
+     "0x54750e8",
+     "ccfbcf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1501 +0x36 column-13 flag on",
+     "0x5474fce",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1501 +0x98 inhibit -> ours (availability)",
+     "0x5475030",
+     "04fccf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "option 1500 +0x36 column-13 flag on",
+     "0x5474f16",
+     "0000",
+     "0100"
+    ],
+    [
+     "option 1500 +0x98 inhibit -> ours (availability)",
+     "0x5474f78",
+     "3cfccf0100000000",
+     "0000004000000000"
+    ],
+    [
+     "group tree: option 1505 411 -> 1012",
+     "0x10099ee4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1504 411 -> 1012",
+     "0x10099ea4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1503 411 -> 1012",
+     "0x10099e64",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1502 411 -> 1012",
+     "0x10099e24",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1501 411 -> 1012",
+     "0x10099de4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "group tree: option 1500 411 -> 1012",
+     "0x10099da4",
+     "9b010000",
+     "f4030000"
+    ],
+    [
+     "event tree: 0x21600a0 999 -> 1012",
+     "0x100ee324",
+     "e7030000",
+     "f4030000"
+    ],
+    [
+     "event tree: 0x21600a1 999 -> 1012",
+     "0x100ee364",
+     "e7030000",
+     "f4030000"
+    ],
+    [
+     "leaf +0x58 rows -> our nine-row array",
+     "0x54e2f00",
+     "c018480500000000",
+     "0004004000000000"
+    ],
+    [
+     "leaf +0x78 -> ours (get)",
+     "0x54e2f20",
+     "8415ce0100000000",
+     "2000004000000000"
+    ],
+    [
+     "leaf +0x80 -> ours (set)",
+     "0x54e2f28",
+     "1ce6d40100000000",
+     "3000004000000000"
+    ],
+    [
+     "leaf +0x88 -> ours (commit)",
+     "0x54e2f30",
+     "e01ad60100000000",
+     "4000004000000000"
+    ],
+    [
+     "leaf +0xa8 -> ours (avail)",
+     "0x54e2f50",
+     "a414ce0100000000",
+     "0000004000000000"
+    ],
+    [
+     "leaf +0x18/+0x1c events -> Viewfinder Magnifi.'s",
+     "0x54e2ec0",
+     "0100002001000020",
+     "a0001602a1001602"
+    ],
+    [
+     "leaf +0x24 key screen 0x48b -> 0xc5",
+     "0x54e2ecc",
+     "8b040000",
+     "c5000000"
+    ],
+    [
+     "leaf +0x46 column-13 flag on",
+     "0x54e2eee",
+     "0000",
+     "0100"
+    ],
+    [
+     "leaf +0x54 count 3 -> 9",
+     "0x54e2efc",
+     "03000000",
+     "09000000"
+    ],
+    [
+     "custom key: Display Option slot 4 = data index 0x3f5",
+     "0x3b1a9c4",
+     "00000000",
+     "f5030000"
+    ],
+    [
+     "custom key: slot 4 column-13 key types = Gamma Disp. Assist Typ.'s (stills 8, 9, 0xd; movie 0xe, 0xf, 0x13)",
+     "0x3b1aa7e",
+     "0000000000000000000000000000",
+     "0101000000010101000000010000"
+    ],
+    [
+     "custom key: Display Option count 4 -> 5 (last)",
+     "0x3b1a580",
+     "04000000",
+     "05000000"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "movie: the menu column is 13 (vfn156 / its ZV-E1 slot with the product index 19)",
+   "ok": true
+  },
+  {
+   "check": "movie, stock: De-Squeeze hidden (no row shown, page empty), greyed, in no custom-key list, its key screen the menu page 0x2cf",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: the page lists the nine [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500]",
+   "ok": true
+  },
+  {
+   "check": "movie, planned, the camera's inhibit bytes set: no choice greyed",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: the alias check passes for all nine (no modal bytes needed), the donors in group 1012, the item available",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: Enter on each of the nine calls commit(its alias)",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: pick sets 0..8 in order",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: De-Squeeze in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged",
+   "ok": true
+  },
+  {
+   "check": "movie, planned: the key's press event 0x21600a0, both events map back to 1012, not disabled, the key opens screen 0xc5",
+   "ok": true
+  },
+  {
+   "check": "stills: the menu column is 13 (vfn156 / its ZV-E1 slot with the product index 19)",
+   "ok": true
+  },
+  {
+   "check": "stills, stock: De-Squeeze hidden (no row shown, page empty), greyed, in no custom-key list, its key screen the menu page 0x2cf",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: the page lists the nine [3095, 3096, 3097, 1505, 1504, 1503, 1502, 1501, 1500]",
+   "ok": true
+  },
+  {
+   "check": "stills, planned, the camera's inhibit bytes set: no choice greyed",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: the alias check passes for all nine (no modal bytes needed), the donors in group 1012, the item available",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: Enter on each of the nine calls commit(its alias)",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: pick sets 0..8 in order",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: De-Squeeze in the stills (8, 9, 0xd) and movie (0xe, 0xf, 0x13) custom-key lists; the Fn menu unchanged",
+   "ok": true
+  },
+  {
+   "check": "stills, planned: the key's press event 0x21600a0, both events map back to 1012, not disabled, the key opens screen 0xc5",
+   "ok": true
+  },
+  {
+   "check": "reference: the alias check gives 1 for Gamma Display Assist's choices (group 1009, shown on this body)",
+   "ok": true
+  }
+ ]
+}

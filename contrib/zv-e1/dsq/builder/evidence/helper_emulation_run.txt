@@ -1,0 +1,46 @@
+PASS  check (36) on stock: READY, no write, only the kit's system calls
+PASS  check (36) on stock leaves memory unchanged
+PASS  check opens /proc/self/mem read-only
+PASS  check makes no pwrite64 and no mmap
+PASS  apply (37) on stock: DONE (system calls: ['close', 'getdents64', 'mmap', 'openat', 'pread64', 'pwrite64', 'read', 'syscall_175', 'write'])
+PASS  apply makes the code block: one r-x anonymous mapping and one rw anonymous data page, the design's block with the two header words (load base, data page)
+PASS  apply opens /proc/self/mem read-write (no O_SYNC)
+PASS  after apply, every byte of appFw.so's mappings and of the trees is as the design says (7 pages written, nothing else changed)
+PASS  apply makes exactly 68 writes through /proc/self/mem (54 sites, 12 label slots written with their own bytes, the block image and its header words): got 68
+PASS  apply never opens /dev/mem
+PASS  check (36) right after apply: PARTLY APPLIED, only the 12 label slots still the file's ids (the block writes them when the menu first draws)
+PASS  check (36) once the block has written its runtime text ids: APPLIED
+PASS  apply again: NOTHING TO DO, no write, no new mapping
+PASS  put back (38) on the applied state: DONE
+PASS  after put back, every byte of appFw.so's mappings and of the trees is the file's again
+PASS  put back maps and unmaps nothing (the block stays mapped: nothing may be running in it)
+PASS  put back makes exactly 66 writes (54 sites and the 12 label slots back to the file's ids): got 66
+PASS  put back again: NOTHING TO DO
+PASS  check after the put back: READY
+PASS  apply again after a put back: DONE, memory as the design says (a new block when the old one was not found)
+PASS  apply refuses when any one of the 56 entries (guards, sites, pointers, tree values) holds other bytes: nothing written, nothing mapped
+PASS  put back refuses (or has nothing to do) for each of those mutated entries: nothing written
+PASS  the 12 writes to the label slots are identified in apply's write list
+PASS  apply: a write that fails, is cut short or does not land (each of the 68 writes, 3 ways) ends NOT DONE with every site back as it was (an unseen write to a label slot, which already holds those bytes, changes nothing and apply completes)
+PASS  put back: a write that fails, is cut short or does not land (each of the 54 writes, 3 ways) ends NOT DONE with the design's state restored
+PASS  check on a state with only the first segment only applied: PARTLY APPLIED
+PASS  apply completes a state with only the first segment only applied
+PASS  put back returns a state with only the first segment only applied to the file's
+PASS  check on a state with only the trees only applied: PARTLY APPLIED
+PASS  apply completes a state with only the trees only applied
+PASS  put back returns a state with only the trees only applied to the file's
+PASS  check on a state with only the data segment only applied: PARTLY APPLIED
+PASS  apply completes a state with only the data segment only applied
+PASS  put back returns a state with only the data segment only applied to the file's
+PASS  check on a state with only the first segment and trees applied: PARTLY APPLIED
+PASS  apply completes a state with only the first segment and trees applied
+PASS  put back returns a state with only the first segment and trees applied to the file's
+PASS  put back after the block wrote runtime text ids into the 12 label slots: every slot is the file's id again
+PASS  apply leaves runtime text ids in the label slots alone
+PASS  /proc/self/mem cannot be opened: nothing written, nothing mapped
+PASS  appFw.so not in the maps list: nothing written
+PASS  the data segment's line missing from the maps list: refused, nothing written
+PASS  the data segment mapped from another file offset: refused, nothing written
+PASS  a result file that already exists: the library does nothing at all
+dsqmenu_zv_v1: 44 checks, 0 failed
+dsqmenu_zv_v1: all 44 checks passed
