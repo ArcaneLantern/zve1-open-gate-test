@@ -113,9 +113,13 @@ WRITE_STEPS = {
     "J19": ("libJit_zv_J19.so", "9a3100c3ca960b3e9103173d95033837c62c8353b65729a5fb8276cab5b11bc7", "apply the encoder-side design ogfile4224nm_zv_v1 (205 + 4 sites, without the MP4 header size)"),
     "R19": ("libJit_zv_R19.so", "05190ab51170b86f62dc1dabb72f749390db7e60de3bf73eaf12c3218b5007dd", "apply the encoder-side design ogfile4224r300_zv_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
+    # f18 / f19 / f20: the card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: two instructions become NOPs); a port of the FX30 kit's step. Ran on one ZV-E1 (PAL and NTSC).
+    "f18": ("libJit_zv_f18.so", "cb0f4e65629484f5d59efe18ce6e0822a2fbbfca97828ff362639a7a697d1546", "check (read-only) cardspeed_off_zv_v1: libmpr.so's check and both sites, no write"),
+    "f19": ("libJit_zv_f19.so", "a2b8faeff812c63095e16b83bbb7a200760609adbd3ae60b6945ea001582139b", "apply cardspeed_off_zv_v1 (the camera no longer refuses a card for being too slow for a movie setting; 2 NOPs in libmpr.so)"),
+    "f20": ("libJit_zv_f20.so", "9eadff67bf2a5b91e765aa48024dfe05a5820ae1a3705a791aadd6ce22731389", "put back cardspeed_off_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "f": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -126,14 +130,15 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

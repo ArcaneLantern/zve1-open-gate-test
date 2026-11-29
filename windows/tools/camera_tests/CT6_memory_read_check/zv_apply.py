@@ -114,7 +114,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "realrows": ("L13", "H5", "L16", "M19"), "realrows-putback": ("M20", "L17", "H6", "L14"),
          "realrowspal25": ("L13", "Q5", "L16", "M19"), "putbackrealrowspal25": ("M20", "L17", "Q6", "L14"),
          # the default state (3840x2560, the rows squeezed to 2,392 first) for a PAL camera: P5 is the PAL counterpart of L5 (contrib/zv-e1/pal25)
-         "applypal25": ("L13", "P5", "L16", "M19"), "putbackpal25": ("M20", "L17", "P6", "L14")}
+         "applypal25": ("L13", "P5", "L16", "M19"), "putbackpal25": ("M20", "L17", "P6", "L14"),
+         # the card-speed check of movie recording removed (port of the FX30 step); independent of the open-gate states, with its own read-only check (f18)
+         "cardspeed-check": ("f18",), "cardspeed": ("f18", "f19"), "cardspeed-putback": ("f20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
@@ -318,7 +320,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    return (("check",) if applying else ()) + tuple(steps)
+    # the card-speed step brings its own read-only check (f18): the generic one refuses a camera that already holds an open-gate state, which this step does not depend on
+    return (("check",) if applying and "f18" not in steps else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -451,7 +454,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what == "screen"
+    applying = a.what in APPLIES or a.what in ("screen", "cardspeed")
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
@@ -495,6 +498,11 @@ def main():
         say("  The kit has re-verified it offline against the firmware and a real PAL camera's records. SteadyShot Off or Standard only.")
     elif a.what == "realrows":
         say("THIS TEST HAS NOT RUN ON AN NTSC CAMERA YET. Only its second step (H5) is new: the raw write buffer, the output size and the encoder side are the default state's.")
+    if a.what == "cardspeed":
+        say("THE CARD-SPEED STEP: libmpr.so's RateCheck::GetMediaTransferRateInh marks a card as too slow for a movie setting; two stores of that mark become NOPs, so the camera lets any card try")
+        say("  any setting in its tables (a setting missing from the tables is still refused). Ported from the FX30 kit's step; the design is built from this firmware's own code. Tested on one ZV-E1")
+        say("  (PAL and NTSC, a V60 card, XAVC S-I 4K at about 235 Mbps): no warning, clean recordings. If a card cannot keep up, the recording stops and the clip can be lost: use a card with nothing you need.")
+        say("  A cold boot (battery out for 10 seconds) undoes it; cardspeed-putback puts the two instructions back.")
     if applying:
         if not new_state:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
