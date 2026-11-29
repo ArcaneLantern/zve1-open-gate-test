@@ -118,7 +118,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # XAVC S 4K 25p 100M 4:2:0 8-bit recorded as HEVC 4:2:0 10-bit (libmpr.so only; contrib/zv-e1/hevc25): on its own, or added to an open-gate apply with --hevc
          "hevc25": ("H19",), "hevc25-putback": ("H20",),
          # RAW continuous shooting at 80 ms instead of 100 ms (contrib/zv-e1/burst), independent of the open-gate states
-         "burst80": ("T16",), "burst80-putback": ("T17",)}
+         "burst80": ("T16",), "burst80-putback": ("T17",),
+         # the card-speed check of movie recording removed (port of the FX30 step); independent of the open-gate states, with its own read-only check (f18)
+         "cardspeed-check": ("f18",), "cardspeed": ("f18", "f19"), "cardspeed-putback": ("f20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
@@ -324,7 +326,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    return (("check",) if applying else ()) + tuple(steps)
+    # the card-speed step brings its own read-only check (f18): the generic one refuses a camera that already holds an open-gate state, which this step does not depend on
+    return (("check",) if applying and "f18" not in steps else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -463,7 +466,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "cardspeed")
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
@@ -514,6 +517,11 @@ def main():
     if a.what in BURST_STATES:
         say("RAW BURST 80 ms (contributed, contrib/zv-e1/burst): the Hi+ interval of the coprocessor's table 100 -> 80 ms. One PAL ZV-E1 measured 12.49 fps over 42 RAW shots (stock 10); long bursts, heat, AF and image")
         say("  quality were not tested. The table is read first: nothing is written unless it holds the stock words. It changes the stills burst only, not the open-gate states.")
+    if a.what == "cardspeed":
+        say("THE CARD-SPEED STEP: libmpr.so's RateCheck::GetMediaTransferRateInh marks a card as too slow for a movie setting; two stores of that mark become NOPs, so the camera lets any card try")
+        say("  any setting in its tables (a setting missing from the tables is still refused). Ported from the FX30 kit's step; the design is built from this firmware's own code. Tested on one ZV-E1")
+        say("  (PAL and NTSC, a V60 card, XAVC S-I 4K at about 235 Mbps): no warning, clean recordings. If a card cannot keep up, the recording stops and the clip can be lost: use a card with nothing you need.")
+        say("  A cold boot (battery out for 10 seconds) undoes it; cardspeed-putback puts the two instructions back.")
     if applying:
         if not new_state:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")

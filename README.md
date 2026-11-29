@@ -95,6 +95,8 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 | `hevc25_putback` | Puts the HEVC step back | Yes: memory only |
 | `burst80_apply` | **Stills, optional, contributed:** RAW continuous shooting at an 80 ms interval for Hi+ instead of 100 ms (`contrib/zv-e1/burst`; one PAL ZV-E1 measured 12.49 fps over 42 shots). 3 words in the coprocessor's RAM table; independent of the open-gate states. Long bursts, heat, AF and image quality not tested | **Yes: memory only** |
 | `burst80_putback` | Puts the burst interval back | Yes: memory only |
+| `cardspeed_apply` | **Optional, new:** the camera no longer refuses a card for being too slow for a movie setting (e.g. XAVC S-I 4K without a V90 card): two instructions in `libmpr.so`'s card-speed check become NOPs (`contrib/zv-e1/cardspeed`; ported from the FX30 kit). Independent of the open-gate states. Tested on one ZV-E1, PAL and NTSC, with a V60 card and XAVC S-I 4K at about 235 Mbps: no warning, clean clips. If a card cannot keep up the recording stops and the clip can be lost | **Yes: memory only** |
+| `cardspeed_putback` | Puts the two instructions back | Yes: memory only |
 | `open_gate_putback` | Puts the six steps back, the MP4 header height included (also after an apply with `--no-meta`) | Yes: memory only |
 | `screen_putback` | Puts the two screen steps back | Yes: memory only |
 
