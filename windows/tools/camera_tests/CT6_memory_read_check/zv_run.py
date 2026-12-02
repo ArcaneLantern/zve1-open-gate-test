@@ -130,9 +130,18 @@ WRITE_STEPS = {
     "U17": ("libJit_zv_U17.so", "c2899875547b42a4dfbe94489f20e52b6a884763e53fb6052af610e2dc541f60", "put back high-ISO LIM28 limiter bypass lim28off_zv_v1"),
     "Z16": ("libJit_zv_Z16.so", "c9fadfb39eedea6d5134c9c3157dffb8024869bae45aa1dd91f077cace572247", "apply spatial NR + LIM28 bypass nrslim28off_zv_v1"),
     "Z17": ("libJit_zv_Z17.so", "c1a909dfb5db48fbd2d6ac67a2addd44e250082adb84fb8e234d6bf7b4965d21", "put back spatial NR + LIM28 bypass nrslim28off_zv_v1"),
+    # b15 / a16 / a17 / b16 / b17: Issue #30 open-gate dead/hot-pixel fix (ddxbase_zv_v1, contrib/zv-e1/ddxbase).
+    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words into the dead-zero text tail 0xc0ff40..0xc0ffdc (a16);
+    # step 2 commits 1 single 4-byte word at 0x8c1bb8 (b16) so open-gate 0x8c0/0x28c0/0x820/0x2820 redirects its DDX lookup to
+    # Sony's full-sensor 0x8000 BASE defect list. Hardware A/B verified on one PAL ZV-E1 2.02 (2026-12-02, Issue #30).
+    "b15": ("libJit_zv_b15.so", "e6a4d46a13ef72ccd16c2cbe1d41ca14539fc5ee9734c28992818d85582fdec0", "check (read-only) ddxbase_zv_v1: all 4 guards, 39 cave words and 1 commit word; no write"),
+    "a16": ("libJit_zv_a16.so", "4003f07edb01778bc633f0ea25d7190108712dfefec78deffbea4b9670a47a67", "apply ddxbase_zv_v1 step 1 (cave: 39 dead-code words at 0xc0ff40..0xc0ffdc)"),
+    "a17": ("libJit_zv_a17.so", "ac16c184aa40a098233cb2b9db1a2ff6d384f9dcb4cf49ae5967abbd9a61a456", "put back ddxbase_zv_v1 step 2 (zero 39 cave words at 0xc0ff40..0xc0ffdc)"),
+    "b16": ("libJit_zv_b16.so", "5502130a26eae5567a319a60088bc75e38d3dc42996a1e5107d1de84e8db251b", "apply ddxbase_zv_v1 step 2 (1 single atomic commit word at 0x8c1bb8)"),
+    "b17": ("libJit_zv_b17.so", "f2b992f9ab7cabc785da44ace3a1cc6baf9dcf098b1661b6346dd534fe15546d", "put back ddxbase_zv_v1 step 1 (1 single atomic commit word at 0x8c1bb8 back to stock)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "a": 2900, "b": 3000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
