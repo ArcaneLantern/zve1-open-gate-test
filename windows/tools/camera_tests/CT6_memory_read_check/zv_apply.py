@@ -119,7 +119,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "hevc25": ("H19",), "hevc25-putback": ("H20",),
          # RAW continuous shooting at 80 ms instead of 100 ms (contrib/zv-e1/burst), independent of the open-gate states
          "burst80": ("T16",), "burst80-putback": ("T17",),
-         # Higher bitrates (200 / 300 Mbps for 27 4K Long-GOP profiles, 108 av-cam.bin data sites; contrib/zv-e1/hbr): compatible with stock & 3840x2560 open gate (M19), refuses cleanly on 4224x2816 (K19/R19)
+         # Higher bitrates (200 / 300 Mbps for all 40 4K Long-GOP profiles: 23.98p, 25p, 29.97p; 160 av-cam.bin data sites; contrib/zv-e1/hbr): compatible with stock & 3840x2560 open gate (M19), refuses cleanly on 4224x2816 (K19/J19/R19)
          "hbr": ("e19",), "hbr-putback": ("e20",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
@@ -129,6 +129,7 @@ NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 HBR_STATES = ("hbr", "hbr-putback")
+HBR_COMPAT = ("apply", "putback", "applypal25", "putbackpal25", "realrows", "realrows-putback", "realrowspal25", "putbackrealrowspal25")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -445,6 +446,7 @@ def main():
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--hevc", action="store_true", help="with an open-gate apply or put back: also the HEVC step (H19 / H20: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; "
                                                         "it ran on a PAL camera with the default state) in the same session. Put back an apply made with --hevc with --hevc")
+    ap.add_argument("--hbr", action="store_true", help="with a 3840x2560 apply or put back (apply, applypal25, realrows, realrowspal25): also raise all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p) to 200 / 300 Mbps (e19 / e20; for 4224x2816 use --rate300)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -475,6 +477,8 @@ def main():
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+    if a.hbr and a.what not in HBR_COMPAT:
+        raise SystemExit("--hbr goes with apply, putback, applypal25, putbackpal25, realrows or realrowspal25 (or standalone hbr / hbr-putback; for 4224x2816 use --rate300). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
@@ -495,6 +499,8 @@ def main():
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
     applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "hbr", "dsqmenu", "nr-off")
+    if a.hbr:
+        steps = steps + ("e19",) if applying else ("e20",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -561,9 +567,10 @@ def main():
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what in HBR_STATES:
-        say("HIGHER BITRATES (hbr_zv_v1, contrib/zv-e1/hbr): 108 data sites in av-cam.bin raise 27 4K Long-GOP profiles to 200 / 300 Mbps (0 code sites).")
-        say("  Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02): XAVC S 4K 25p 140M 4:2:2 10-bit recorded at 299.5 Mbps video (373.2 Mbps container) at 3840x2560, 0 decode errors.")
-        say("  Compatible with stock and 3840x2560 open gate (M19); refuses cleanly with 0 writes on 4224x2816 (K19/R19, where --rate300 already provides 300 Mbps). Use a fast card (V60/V90).")
+        say("HIGHER BITRATES (hbr_zv_v1, contrib/zv-e1/hbr): 160 data sites in av-cam.bin raise all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p) to 200 / 300 Mbps (0 code sites).")
+        say("  25p hardware-proven on one PAL ZV-E1 2.02 (2026-12-02, v1 27-profile build): XAVC S 4K 25p 140M 4:2:2 10-bit recorded at 299.5 Mbps video (373.2 Mbps container) at 3840x2560, 0 decode errors.")
+        say("  Upgraded 40-profile build (+13 NTSC 29.97p profiles + width==3840 guard) verified in offline Unicorn ARM64 emulation (ALL PASS).")
+        say("  Compatible with stock and 3840x2560 open gate (M19); refuses cleanly with 0 writes on 4224x2816 (K19/J19/R19, where --rate300 already provides 300 Mbps). Use a fast card (V60/V90).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if applying:
