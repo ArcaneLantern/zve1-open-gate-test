@@ -126,6 +126,8 @@ Each live run asks for your Mac password. macOS keeps its own driver on the came
 
 If macOS refuses to open a .command file, open System Settings > Privacy & Security and click "Open Anyway". Or, in Terminal, type `bash` and a space, drag the file in, and press Return.
 
+**A Mac app for this kit (community project).** [Arcane Lantern Bridge](https://github.com/lostfoundead/arcane-lantern-bridge) runs these same scripts, unchanged, from a window: it runs the check, applies, prompts when the cable has to be replugged, and says when it is safe to unplug. Tested on a ZV-E1 (2.02) on macOS 27. It is not part of this kit; please report problems with the app in its own repository.
+
 ## Android
 
 **App 0.7 (2026-11-29): pull request 16.** The app carries the kit as merged (#16): the 4224 × 2816 choices use the fixed output-planes step `N16` (the fix for the frozen or black movie mode of #13), and the state list has four PAL choices for a camera set to PAL (4K 25p): *PAL camera: 3840 × 2560*, *PAL camera: 4224 × 2816*, the same *at 300 Mbps*, and the *real-rows test*. Use the PAL choices only on a camera set to PAL, and the others only on an NTSC one; on a camera of the other system the sensor step refuses and writes nothing, but the steps before it (the raw write buffer, and for 4224 × 2816 the planes) are already applied: put back with the matching choice, or pull the battery for 10 seconds. The SteadyShot Active forms (`--active`) are on the PC only. Not run on a phone yet.
