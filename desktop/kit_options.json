@@ -226,6 +226,20 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Wi-Fi FTP Transfer UI (v2, Backup-clamped)",
+   "args": [
+    "ftp"
+   ],
+   "text": "Apply the hardened Wi-Fi-only FTP Transfer settings UI in one USB session (f36/f37 ftpbkclamp first, then o19 ftpinhibit4, g19 ftpbytes, X19 ftpsub, n19/s19 ftp2). Turn Wi-Fi Connect ON in Network first. Verified on one PAL ZV-E1 2.02 (2026-12-03): clean apply with zero SD-mount crash, FTP Function ungreyed and toggled ON cleanly, battery pull while ON boots clean stock with no stuck FTP! icon, and clean reverse putback. End-to-end FTP/FTPES/SFTP upload and Auto FTP Transfer while recording not yet hardware-tested."
+  },
+  {
+   "name": "Put back Wi-Fi FTP Transfer UI",
+   "args": [
+    "ftp-putback"
+   ],
+   "text": "Put the Wi-Fi FTP Transfer UI stack back to stock in reverse order (s20, n20, X20, g20, o20, f38 last). Turn FTP Function Off in the menu first."
   }
  ],
  "boxes": [
