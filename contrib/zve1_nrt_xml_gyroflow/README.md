@@ -55,6 +55,17 @@ While testing the recorded `3840×2560` ZV-E1 clips in **Gyroflow `v1.7.1`**:
 
 ---
 
+### Check gyroscope samples in an original MP4
+
+From the repository root, use the Python bindings of [telemetry-parser](https://github.com/AdrianEddy/telemetry-parser):
+
+```sh
+python -m pip install telemetry-parser==0.3.0
+python contrib/zve1_nrt_xml_gyroflow/check_clip_gyro.py C0001.MP4
+```
+
+The report gives the sample count, duration, mean rate and largest interval. It exits with status 1 when the parser finds fewer than two finite gyroscope samples or the timestamps do not increase. Open the original clip in Gyroflow to check stabilization and visual synchronization.
+
 ## 4. Six Additional `libmpr.so` Sites Beyond `L4-mp4size` (Cross-Body Verified)
 
 PR `#2` promoted the two `L4-mp4size` (`RecAttribute.height`) sites. Below are the **6 companion sites** across `libmpr.so` (`ZV-E1 2.02`, `a7S III 5.01`, and `FX3 7.02`) covering **codec level calculation**, **trailing NRT XML**, and **in-camera playback validation**:
