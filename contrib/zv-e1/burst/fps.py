@@ -17,15 +17,18 @@ def exif(path):
     i0 = ifd(struct.unpack_from(e + 'I', b, 4)[0]); ex = ifd(i0[0x8769])
     raw = ifd(i0[0x14a]) if 0x14a in i0 and i0[0x14a] + 2 < len(b) else {}
     t = datetime.datetime.strptime(ex[0x9003], '%Y:%m:%d %H:%M:%S')
-    sub = ex.get(0x9291, '')
-    t += datetime.timedelta(seconds=float('0.' + sub) if sub.strip().isdigit() else 0)
+    sub = ex.get(0x9291, '').strip()
+    if not (sub.isascii() and sub.isdecimal()):
+        sub = ''
+    if sub:
+        t += datetime.timedelta(seconds=float('0.' + sub))
     sh = ex.get(0x829a)
     return t, len(sub.strip()), raw.get(0x103), raw.get(0x102), (sh[0] / sh[1] if isinstance(sh, tuple) and sh[1] else None), os.path.getsize(path)
 shots = []
 for f in glob.glob(sys.argv[1] + '/*/*.ARW'):
     try: shots.append((*exif(f), f))
     except Exception as ex: print('no leido', f, ex)
-shots.sort()
+shots.sort(key=lambda shot: (shot[0], shot[-1]))
 groups = []
 for s in shots:
     if groups and (s[0] - groups[-1][-1][0]).total_seconds() < 1.0: groups[-1].append(s)
@@ -33,6 +36,10 @@ for s in shots:
 print('ARW en la tarjeta:', len(shots), '| rafagas de 5 o mas:', sum(len(g) >= 5 for g in groups))
 for g in [g for g in groups if len(g) >= 5][-8:]:
     d = [(b[0] - a[0]).total_seconds() * 1000 for a, b in zip(g, g[1:])]
+    if any(s[1] == 0 for s in g) or any(interval <= 0 for interval in d):
+        first, last = os.path.basename(g[0][-1]), os.path.basename(g[-1][-1])
+        print(f'{first}..{last} fotos={len(g)} | sin FPS: marcas de tiempo repetidas o sin fraccion de segundo')
+        continue
     span = (g[-1][0] - g[0][0]).total_seconds(); md = sorted(d)[len(d) // 2]
     head = sorted(d[:20]); print(f'{os.path.basename(g[0][-1])}..{os.path.basename(g[-1][-1])} {g[0][0]:%d %H:%M:%S} fotos={len(g)} dur={span:.3f}s fps_medio={(len(g)-1)/span:.2f} intervalo_mediano={md:.0f}ms min={min(d):.0f} max={max(d):.0f} | primeras 20: {(len(head))/sum(head)*1000:.2f} fps')
     s = g[0]; print(f'    compresion={s[2]} bits={s[3]} obturador={"1/%d" % round(1/s[4]) if s[4] and s[4] < 1 else s[4]} MB={s[5]/1e6:.1f} digitos_subseg={s[1]}')
