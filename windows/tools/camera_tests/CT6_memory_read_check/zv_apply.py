@@ -117,6 +117,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "applypal25": ("L13", "P5", "L16", "M19"), "putbackpal25": ("M20", "L17", "P6", "L14"),
          # XAVC S 4K 25p 100M 4:2:0 8-bit recorded as HEVC 4:2:0 10-bit (libmpr.so only; contrib/zv-e1/hevc25): on its own, or added to an open-gate apply with --hevc
          "hevc25": ("H19",), "hevc25-putback": ("H20",),
+         # XAVC S-I 4K (23.98p/25p) recorded as HEVC 4:2:2 10-bit All-Intra at 3840x2560 (30 data sites, 0 code sites; contrib/zv-e1/sihevc): standalone or with --sihevc on 3840x2560 states
+         "sihevc": ("s29",), "sihevc-putback": ("s30",),
          # RAW continuous shooting at 80 ms instead of 100 ms (contrib/zv-e1/burst), independent of the open-gate states
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
@@ -125,6 +127,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
+SIHEVC_STATES = ("sihevc", "sihevc-putback")
+STATES_2560 = ("apply", "putback", "applypal25", "putbackpal25", "realrows", "realrows-putback", "realrowspal25", "putbackrealrowspal25")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
@@ -338,8 +342,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # steps that bring their own stricter check (d36) or standalone overlay s29 (checks all its own guards/sites, and may run on top of an already-applied PAL open-gate state) skip the generic check
+    return (("check",) if applying and "d36" not in steps and tuple(steps) != ("s29",) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -442,6 +446,7 @@ def main():
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--hevc", action="store_true", help="with an open-gate apply or put back: also the HEVC step (H19 / H20: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; "
                                                         "it ran on a PAL camera with the default state) in the same session. Put back an apply made with --hevc with --hevc")
+    ap.add_argument("--sihevc", action="store_true", help="with a 3840x2560 open-gate apply or put back: also the HEVC All-Intra XAVC S-I step (s29 / s30: XAVC S-I 4K 23.98p/25p records HEVC 4:2:2 10-bit I-only at 3840x2560; contrib/zv-e1/sihevc). Put back an apply made with --sihevc with --sihevc")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -464,7 +469,9 @@ def main():
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
-    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
+    if a.sihevc and a.what not in STATES_2560:
+        raise SystemExit("--sihevc goes with a 3840x2560 open-gate apply or put back (sihevc / sihevc-putback are the step on its own). Nothing was sent.")
+    if a.no_screen and not state and a.what not in HEVC_STATES + SIHEVC_STATES + BURST_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
@@ -478,6 +485,8 @@ def main():
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
+    if a.sihevc:                                     # 30 data sites on top of M19 (0 overlap with M19 or H19)
+        steps = steps + ("s29",) if a.what in APPLIES else ("s30",) + steps
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     if a.si:
@@ -491,7 +500,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "sihevc", "burst80", "dsqmenu", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -549,6 +558,9 @@ def main():
         say("THE HEVC STEP (H19) is a contributed design (contrib/zv-e1/hevc25) that ran once on one PAL ZV-E1: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit then records HEVC 4:2:0 10-bit")
         say("  (one clip decoded without errors). It changes 7 words of new code and 3 branches in libmpr.so, in memory only. It exists in the menu of a PAL camera (25p); on 59.94 it does nothing visible.")
         say("  Record in that menu entry only. The Sony XML beside the clip still says AVC / 16:9.")
+    if a.what in SIHEVC_STATES or a.sihevc:
+        say("HEVC ALL-INTRA XAVC S-I 4K (s29/s30, contrib/zv-e1/sihevc): hardware-proven on one PAL ZV-E1 2.02 (2026-12-02: 3840x2560 HEVC hvc1 4:2:2 10-bit, 122/122 I-frames, ~302 Mbps, 0 decode errors).")
+        say("  Data-only (30 sites, 0 code sites): turns XAVC S-I 4K (23.98p/25p) into HEVC 4:2:2 10-bit All-Intra at 3840x2560 on top of M19. Replaces AVC --si (refuses with 0 writes if AVC --si is applied).")
     if a.what in BURST_STATES:
         say("RAW BURST 80 ms (contributed, contrib/zv-e1/burst): the Hi+ interval of the coprocessor's table 100 -> 80 ms. One PAL ZV-E1 measured 12.49 fps over 42 RAW shots (stock 10); long bursts, heat, AF and image")
         say("  quality were not tested. The table is read first: nothing is written unless it holds the stock words. It changes the stills burst only, not the open-gate states.")
@@ -560,7 +572,7 @@ def main():
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what != "sihevc":
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -627,7 +639,7 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES and a.what != "sihevc":
         if not movie:
             say(">>> BEFORE you unplug: switch to MOVIE mode (Still/Movie/S&Q button). Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in movie mode.")
