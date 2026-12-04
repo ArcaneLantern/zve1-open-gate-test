@@ -1,6 +1,6 @@
 #!/bin/bash
 # ZV-E1 (firmware 2.02): read-only dump of facts for the port (logs, tables, memory map).
-# READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
+# READ-ONLY dump: no camera memory, firmware, or settings are changed (temporarily writes/deletes helper on service partition). Extra options: --dry-run --selftest
 cd "$(dirname "$0")" || exit 1
 read -r -p "Firmware version shown in the camera's menu (Setup, Version), e.g. 2.02: " FWV
 echo "The results go to windows/camera_private (newest folder). Zip that folder and send it back."
