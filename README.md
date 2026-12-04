@@ -128,6 +128,8 @@ If macOS refuses to open a .command file, open System Settings > Privacy & Secur
 
 ## Android
 
+<p><b>Direct download:</b> <a href="https://github.com/ArcaneLantern/zve1-open-gate-test/releases/latest/download/ZVE1-OpenGate.apk">ZVE1-OpenGate.apk (latest release)</a> · <a href="https://github.com/ArcaneLantern/zve1-open-gate-test/releases">All releases &amp; checksums</a></p>
+
 **App 0.7 (2026-11-29): pull request 16.** The app carries the kit as merged (#16): the 4224 × 2816 choices use the fixed output-planes step `N16` (the fix for the frozen or black movie mode of #13), and the state list has four PAL choices for a camera set to PAL (4K 25p): *PAL camera: 3840 × 2560*, *PAL camera: 4224 × 2816*, the same *at 300 Mbps*, and the *real-rows test*. Use the PAL choices only on a camera set to PAL, and the others only on an NTSC one; on a camera of the other system the sensor step refuses and writes nothing, but the steps before it (the raw write buffer, and for 4224 × 2816 the planes) are already applied: put back with the matching choice, or pull the battery for 10 seconds. The SteadyShot Active forms (`--active`) are on the PC only. Not run on a phone yet.
 
 **App 0.6 (2026-11-29): USB fix.** The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet.
@@ -155,6 +157,8 @@ Several steps in one connection have worked on an A7 IV and on an FX2, but this 
 **Movie check after apply** (`--movie-check`, OFF by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. On the A7S III it corrected a glitchy live view after the apply; whether the ZV-E1 needs it is not known, so it is off unless you ask for it (step 6 below). `--no-movie-check` leaves it out.
 
 ### Desktop window (Windows and macOS)
+
+<p><b>Direct downloads (packaged apps):</b> <a href="https://github.com/ArcaneLantern/zve1-open-gate-test/releases/latest/download/ZV-E1-OpenGate-Windows.zip">Windows (.zip)</a> · <a href="https://github.com/ArcaneLantern/zve1-open-gate-test/releases/latest/download/ZV-E1-OpenGate-macOS.zip">macOS (.zip)</a> · <a href="https://github.com/ArcaneLantern/zve1-open-gate-test/releases">All releases &amp; checksums</a></p>
 
 A window with this kit's write launchers and their options as buttons and boxes: `windows/open_gate_window.cmd` or `macos/open_gate_window.command`, after the setup script. It runs the same script as the launchers, and shows the command line it runs. The firmware version and YES questions come up as dialogs. On a Mac it asks for your password for the apply, as the .command launchers do. **Self-test** and **Dry run** send nothing. See `desktop/README.md`, which also explains how to build a packaged app.
 
