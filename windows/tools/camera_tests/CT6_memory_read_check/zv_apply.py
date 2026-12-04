@@ -121,9 +121,12 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_zv_v1; offline-emulated only, not yet tested on physical hardware)
+         "ibisroll": ("r16",), "ibisroll-putback": ("r17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+IBISROLL_STATES = ("ibisroll", "ibisroll-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
@@ -454,6 +457,7 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; offline-emulated only, not yet tested on physical hardware")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -468,13 +472,15 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + IBISROLL_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if a.ibis_roll_lock and a.what == "dsqmenu-check":
+        raise SystemExit("dsqmenu-check is read-only; --ibis-roll-lock applies to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,12 +497,14 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "ibisroll")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    if a.ibis_roll_lock and a.what not in IBISROLL_STATES:
+        steps = steps + ("r16",) if applying else ("r17",) + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
@@ -559,11 +567,13 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    if a.what in IBISROLL_STATES:
+        say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_zv_v1): offline-emulated only, not yet tested on physical hardware.")
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES + IBISROLL_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
-        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
+        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES + IBISROLL_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
     else:
         say("It has to follow an apply of this kit.")
@@ -574,7 +584,7 @@ def main():
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES:
+    elif a.what in NR_STATES + IBISROLL_STATES:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -619,6 +629,9 @@ def main():
     if any(k[0] in "VYUZ" for k in steps):
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
+    if any(k in ("r16", "r17") for k in steps):
+        say("4-Axis IBIS Roll Lock %s (%s; offline-emulated only, not yet tested on physical hardware). A cold boot (battery out for 10 seconds) or putback returns it to stock."
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen should now show the whole picture at 3:2, filling the 3:2 screen,")
         say("  with the focus frames where the picture is. A circle should look round.")
@@ -627,7 +640,7 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES + IBISROLL_STATES:
         if not movie:
             say(">>> BEFORE you unplug: switch to MOVIE mode (Still/Movie/S&Q button). Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in movie mode.")
