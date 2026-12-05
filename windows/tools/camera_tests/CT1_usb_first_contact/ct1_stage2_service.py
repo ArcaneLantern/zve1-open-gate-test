@@ -287,12 +287,18 @@ def take_over_from_macos(session, inner):
                         pass
                 time.sleep(0.3)
         if last_exc is not None:
+            session.log("macos_claim_failed", interface=0, error="%s: %s" % (type(last_exc).__name__, last_exc))
             msg = "macOS did not let go of the camera interface (%s)" % last_exc
             if "other error" in str(last_exc).lower() or getattr(last_exc, "backend_error_code", None) == -99:
                 msg += (
                     ". On macOS, USB Mass Storage access requires Removable Volumes permission "
                     "(allow the prompt or check System Settings > Privacy & Security > Files & Folders)."
                 )
+            msg += (
+                " Even with admin rights, macOS can refuse to release USB mass-storage devices when started "
+                "from a GUI app or launchd instead of Terminal. Run the kit from Terminal (for example, the "
+                "launchers in the macos folder). Nothing was sent"
+            )
             raise c.StopTest(msg)
 
     session.log("note", text="macOS mass-storage driver detached through PMCA-RE UsbBackend.reset")

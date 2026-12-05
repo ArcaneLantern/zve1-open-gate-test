@@ -315,6 +315,34 @@ class Takeover(unittest.TestCase):
 
         self.assertEqual(attempts[0], 10)
 
+    def test_logs_macos_claim_failed_and_terminal_hint_on_out_of_resources(self):
+        import usb.util
+
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=False)
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+
+        def always_out_of_resources(_dev, _intf):
+            raise usb.core.USBError("IOCreatePlugInInterfaceForService: out of resources")
+
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True), \
+                mock.patch.object(c, "ioreg_sony_devices", side_effect=[
+                    [{"service": "IOUSBMassStorageInterfaceNub", "disks": ["disk4"]}],
+                    [{"service": "none", "disks": []}],
+                ]), \
+                mock.patch.object(service, "libusb_devices", return_value=([], [])), \
+                mock.patch.object(usb.util, "claim_interface", always_out_of_resources), \
+                mock.patch.object(usb.util, "dispose_resources"), \
+                mock.patch("time.sleep"):
+            with self.assertRaisesRegex(c.StopTest, "did not let go.*out of resources.*Terminal.*Nothing was sent"):
+                service.take_over_from_macos(self.session, driver)
+
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertTrue(any(kind == "macos_claim_failed" and fields.get("interface") == 0
+                            and "out of resources" in fields.get("error", "")
+                            for kind, fields in self.session.logged))
+
 
 if __name__ == "__main__":
     unittest.main()
