@@ -196,6 +196,20 @@
    "text": "Puts the menu rows back to stock."
   },
   {
+   "name": "De-Squeeze AF & Tracking Box Fix (not run)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d43 check, d44 gate, d46 body, d48 commit): rescales cpActAfWindow and cpActTrackingFrame in-place (0 .text-tail bytes) and adds the HDMI r0==2 rect gate. Never writes BKID 0x02cf1744 or NVRAM."
+  },
+  {
+   "name": "Put back De-Squeeze AF & Tracking Box Fix",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put the De-Squeeze AF & Tracking Box Fix back to stock (d49 commit -> d47 body -> d45 gate; offline-emulated only)."
+  },
+  {
    "name": "Noise reduction off (temporal + spatial)",
    "args": [
     "nr-off"
@@ -284,6 +298,14 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "De-Squeeze AF & Tracking Box Fix (not run)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine in-place De-Squeeze AF/Tracking rescaling + HDMI r0==2 rect gate (d43..d49) with an open-gate apply/putback, screen, or dsqmenu."
   }
  ],
  "extra": [
@@ -292,7 +314,8 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--desqueeze-af"
  ],
  "modes": [
   {
