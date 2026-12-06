@@ -6,6 +6,8 @@ before Apple's mass-storage driver is detached. No device is touched: ioreg, dis
 import plistlib
 import subprocess
 import sys
+import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -37,18 +39,45 @@ def hub(*children):
 class FakeSession:
     def __init__(self):
         self.events = []
+        self.logged = []
+        self.said = []
 
     def log(self, kind, **fields):
         self.events.append(kind)
+        self.logged.append((kind, fields))
 
     def say(self, text):
-        pass
+        self.said.append(text)
+
+
+class FakeUsbDevice:
+    def __init__(self, session, active_after_reset=False):
+        self.session = session
+        self.active_after_reset = active_after_reset
+        self.checked_interfaces = []
+
+    def is_kernel_driver_active(self, interface):
+        self.checked_interfaces.append(interface)
+        self.session.events.append("verify")
+        if isinstance(self.active_after_reset, BaseException):
+            raise self.active_after_reset
+        return self.active_after_reset
+
+
+class FakeBackend:
+    def __init__(self, dev):
+        self.dev = dev
+
+
+_UNSET = object()
 
 
 class FakeDriver:
-    def __init__(self, session, refuse=False):
+    def __init__(self, session, refuse=False, backend=_UNSET):
         self.session = session
         self.refuse = refuse
+        if backend is not _UNSET:
+            self.backend = backend
 
     def reset(self):
         if self.refuse:
@@ -89,7 +118,9 @@ class Takeover(unittest.TestCase):
     def take_over(self, tops, euid=0, unmount_code=0, refuse=False):
         self.session = FakeSession()
         with mock.patch.object(c.subprocess, "run", fake_run(tops, unmount_code)), \
-                mock.patch("os.geteuid", return_value=euid, create=True):     # Windows has no os.geteuid
+                mock.patch("os.geteuid", return_value=euid, create=True), \
+                mock.patch.object(Path, "glob", return_value=[]), \
+                mock.patch.object(c.time, "sleep"):
             service.take_over_from_macos(self.session, FakeDriver(self.session, refuse))
         return self.session.events
 
@@ -116,8 +147,72 @@ class Takeover(unittest.TestCase):
         self.assertNotIn("detach", self.session.events)
 
     def test_stops_when_macos_keeps_its_driver(self):
-        with self.assertRaisesRegex(c.StopTest, "did not let go"):
+        with self.assertRaisesRegex(c.StopTest, "did not let go.*Terminal"):
             self.take_over([camera()], refuse=True)
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertIn("macos_detach_failed", self.session.events)
+
+    def test_normal_detach_verifies_interface_and_reports_release(self):
+        import usb.util
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=False)
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True), \
+                mock.patch.object(c, "ioreg_sony_devices", side_effect=[
+                    [{"service": "IOUSBMassStorageInterfaceNub", "disks": ["disk4"]}],
+                    [{"service": "none", "disks": []}],
+                ]), \
+                mock.patch.object(usb.util, "claim_interface"), \
+                mock.patch("time.sleep"):
+            service.take_over_from_macos(self.session, driver)
+        self.assertEqual(dev.checked_interfaces, [0])
+        self.assertLess(self.session.events.index("unmount"), self.session.events.index("detach"))
+        self.assertLess(self.session.events.index("detach"), self.session.events.index("verify"))
+        self.assertIn("macOS let go of the camera", self.session.said)
+
+    def test_stops_when_detach_is_a_silent_noop(self):
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=True)
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True):
+            with self.assertRaisesRegex(c.StopTest, "did not let go.*Terminal"):
+                service.take_over_from_macos(self.session, driver)
+        self.assertEqual(dev.checked_interfaces, [0])
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertIn(("macos_detach_still_active", {"interface": 0}), self.session.logged)
+
+    def test_stops_when_detach_verification_raises_usb_error(self):
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=usb.core.USBError("Other error"))
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True):
+            with self.assertRaisesRegex(c.StopTest, "did not let go.*Other error.*Terminal"):
+                service.take_over_from_macos(self.session, driver)
+        self.assertEqual(dev.checked_interfaces, [0])
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertTrue(any(kind == "macos_detach_check_failed" and fields.get("interface") == 0
+                            and "Other error" in fields.get("error", "")
+                            for kind, fields in self.session.logged))
+
+    def test_continues_when_backend_does_not_implement_kernel_driver_check(self):
+        import usb.util
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=NotImplementedError("unsupported"))
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True), \
+                mock.patch.object(c, "ioreg_sony_devices", side_effect=[
+                    [{"service": "IOUSBMassStorageInterfaceNub", "disks": ["disk4"]}],
+                    [{"service": "none", "disks": []}],
+                ]), \
+                mock.patch.object(usb.util, "claim_interface"), \
+                mock.patch("time.sleep"):
+            service.take_over_from_macos(self.session, driver)
+        self.assertEqual(dev.checked_interfaces, [0])
+        self.assertIn("macOS let go of the camera", self.session.said)
 
     def test_claim_interface_succeeds_immediately(self):
         import types
@@ -223,6 +318,202 @@ class Takeover(unittest.TestCase):
                 service.take_over_from_macos(self.session, driver)
 
         self.assertEqual(attempts[0], 10)
+
+    def test_logs_macos_claim_failed_and_terminal_hint_on_out_of_resources(self):
+        import usb.util
+
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=False)
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+
+        def always_out_of_resources(_dev, _intf):
+            raise usb.core.USBError("IOCreatePlugInInterfaceForService: out of resources")
+
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True), \
+                mock.patch.object(c, "ioreg_sony_devices", side_effect=[
+                    [{"service": "IOUSBMassStorageInterfaceNub", "disks": ["disk4"]}],
+                    [{"service": "none", "disks": []}],
+                ]), \
+                mock.patch.object(service, "libusb_devices", return_value=([], [])), \
+                mock.patch.object(usb.util, "claim_interface", always_out_of_resources), \
+                mock.patch.object(usb.util, "dispose_resources"), \
+                mock.patch("time.sleep"):
+            with self.assertRaisesRegex(c.StopTest, "did not let go.*out of resources.*Terminal.*Nothing was sent"):
+                service.take_over_from_macos(self.session, driver)
+
+        self.assertNotIn("macOS let go of the camera", self.session.said)
+        self.assertTrue(any(kind == "macos_claim_failed" and fields.get("interface") == 0
+                            and "out of resources" in fields.get("error", "")
+                            for kind, fields in self.session.logged))
+
+
+class SpotlightUnmountRetry(unittest.TestCase):
+    def _run_unmount(self, diskutil_codes, volumes_root):
+        mdutil_targets = []
+        unmount_calls = []
+
+        def run(cmd, **kwargs):
+            if cmd[0] == "ioreg":
+                return subprocess.CompletedProcess(
+                    cmd, 0, stdout=plistlib.dumps([camera()], fmt=plistlib.FMT_XML)
+                )
+            if cmd[:2] == ["diskutil", "unmountDisk"]:
+                unmount_calls.append(cmd[2])
+                code = diskutil_codes[len(unmount_calls) - 1]
+                out = "done " + cmd[2] if code == 0 else "Unmount failed for " + cmd[2]
+                return subprocess.CompletedProcess(cmd, code, stdout=out, stderr="")
+            if cmd[:3] == ["mdutil", "-i", "off"]:
+                mdutil_targets.append(cmd[3])
+                return subprocess.CompletedProcess(cmd, 0, stdout="Indexing disabled.", stderr="")
+            raise AssertionError("unexpected command %r" % cmd)
+
+        session = FakeSession()
+        with mock.patch.object(c.subprocess, "run", run), \
+                mock.patch.object(c.time, "sleep") as sleep_mock:
+            c.unmount_sony_disks(session, volumes_root=volumes_root)
+        return session, mdutil_targets, unmount_calls, sleep_mock
+
+    def test_retries_with_mdutil_off_and_succeeds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            card = root / "CAM_CARD"
+            (card / "PRIVATE" / "M4ROOT").mkdir(parents=True)
+            (root / "OTHER_VOL" / "DCIM").mkdir(parents=True)
+            session, mdutil_targets, unmount_calls, sleep_mock = self._run_unmount([1, 0], root)
+
+        self.assertEqual(unmount_calls, ["/dev/disk4", "/dev/disk4"])
+        self.assertEqual(mdutil_targets, [str(card)])
+        sleep_mock.assert_called_once_with(2)
+        self.assertEqual(session.said, ["Unmounted the camera's memory card (disk4)"])
+        self.assertTrue(any(kind == "unmount" and fields.get("retry") == "mdutil -i off"
+                            for kind, fields in session.logged))
+        self.assertTrue(any(kind == "unmount" and fields.get("code") == 0
+                            for kind, fields in session.logged))
+
+    def test_double_failure_still_raises_stoptest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            card = root / "CAM_CARD"
+            (card / "PRIVATE" / "M4ROOT").mkdir(parents=True)
+            with self.assertRaisesRegex(c.StopTest, "could not unmount"):
+                self._run_unmount([1, 1], root)
+
+
+class FirstMscContact(unittest.TestCase):
+    class _FakeGenericUsbException(Exception):
+        pass
+
+    class _FakeMscBackend:
+        def __init__(self):
+            self.calls = []
+
+        def classInterfaceRequestOut(self, req_type, req, value):
+            self.calls.append(("classInterfaceRequestOut", req_type, req, value))
+
+        def clearHalt(self, ep):
+            self.calls.append(("clearHalt", ep))
+
+    def _fake_pmca_modules(self):
+        generic_mod = types.ModuleType("pmca.usb.driver.generic")
+        generic_mod.GenericUsbException = self._FakeGenericUsbException
+        driver_mod = types.ModuleType("pmca.usb.driver")
+        driver_mod.generic = generic_mod
+        usb_mod = types.ModuleType("pmca.usb")
+        usb_mod.driver = driver_mod
+        pmca_mod = types.ModuleType("pmca")
+        pmca_mod.usb = usb_mod
+        return {
+            "pmca": pmca_mod,
+            "pmca.usb": usb_mod,
+            "pmca.usb.driver": driver_mod,
+            "pmca.usb.driver.generic": generic_mod,
+        }
+
+    def _make_inner(self):
+        return types.SimpleNamespace(
+            backend=self._FakeMscBackend(),
+            epIn=[0x81],
+            epOut=[0x02],
+        )
+
+    def test_darwin_recovers_after_timeout_with_reset_and_clear_halt_in_order(self):
+        session = FakeSession()
+        inner = self._make_inner()
+        expected_info = types.SimpleNamespace(manufacturer="Sony", model="ZV-E1")
+        attempts = [0]
+
+        class FakeMscDevice:
+            def __init__(self, dev):
+                self.dev = dev
+
+            def getDeviceInfo(self):
+                attempts[0] += 1
+                if attempts[0] == 1:
+                    raise FirstMscContact._FakeGenericUsbException("timeout")
+                return expected_info
+
+        with mock.patch.dict(sys.modules, self._fake_pmca_modules()), \
+                mock.patch.object(service.sys, "platform", "darwin"), \
+                mock.patch.object(service.time, "sleep") as sleep_mock:
+            info = service.first_msc_contact(session, inner, FakeMscDevice, tries=3, pause=2.0)
+
+        self.assertIs(info, expected_info)
+        self.assertEqual(attempts[0], 2)
+        self.assertEqual(inner.backend.calls, [
+            ("classInterfaceRequestOut", 0xFF, 0, 0),
+            ("clearHalt", 0x81),
+            ("clearHalt", 0x02),
+        ])
+        sleep_mock.assert_called_once_with(2.0)
+
+    def test_darwin_raises_after_three_failures(self):
+        session = FakeSession()
+        inner = self._make_inner()
+        attempts = [0]
+
+        class FakeMscDevice:
+            def __init__(self, dev):
+                self.dev = dev
+
+            def getDeviceInfo(self):
+                attempts[0] += 1
+                raise FirstMscContact._FakeGenericUsbException("timeout")
+
+        with mock.patch.dict(sys.modules, self._fake_pmca_modules()), \
+                mock.patch.object(service.sys, "platform", "darwin"), \
+                mock.patch.object(service.time, "sleep") as sleep_mock:
+            with self.assertRaises(self._FakeGenericUsbException):
+                service.first_msc_contact(session, inner, FakeMscDevice, tries=3, pause=2.0)
+
+        self.assertEqual(attempts[0], 3)
+        self.assertEqual(len(inner.backend.calls), 6)
+        self.assertEqual(sleep_mock.call_count, 2)
+
+    def test_non_darwin_does_not_retry_and_raises_immediately(self):
+        for plat in ("win32", "linux"):
+            with self.subTest(platform=plat):
+                session = FakeSession()
+                inner = self._make_inner()
+                attempts = [0]
+
+                class FakeMscDevice:
+                    def __init__(self, dev):
+                        self.dev = dev
+
+                    def getDeviceInfo(self):
+                        attempts[0] += 1
+                        raise FirstMscContact._FakeGenericUsbException("timeout")
+
+                with mock.patch.dict(sys.modules, self._fake_pmca_modules()), \
+                        mock.patch.object(service.sys, "platform", plat), \
+                        mock.patch.object(service.time, "sleep") as sleep_mock:
+                    with self.assertRaises(self._FakeGenericUsbException):
+                        service.first_msc_contact(session, inner, FakeMscDevice, tries=3, pause=2.0)
+
+                self.assertEqual(attempts[0], 1)
+                self.assertEqual(inner.backend.calls, [])
+                sleep_mock.assert_not_called()
 
 
 if __name__ == "__main__":
