@@ -121,9 +121,13 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # HDMI 3:2 monitoring & Cinema OSD (offline-emulated only, not yet tested on physical hardware)
+         "hdmi32-check": ("m43",), "hdmi32": ("m43", "m44"), "hdmi32-putback": ("m45",),
+         "hdmi32-pro-check": ("m46",), "hdmi32-pro": ("m46", "m47"), "hdmi32-pro-putback": ("m48",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+HDMI_STATES = ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
@@ -338,8 +342,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # dsqmenu (d36) and hdmi32/hdmi32-pro standalone (m43/m46) bring their own stricter read-only check: the generic one does not know applied 4224/HDMI states
+    return (("check",) if applying and steps[0] not in ("d36", "m43", "m46") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -454,6 +458,8 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--hdmi32", action="store_true", help="with an open-gate apply/putback (or screen/hdmi32-pro): also Clean 3:2 HDMI & uncropped anamorphic de-squeeze (m43/m44 apply, m45 putback; offline-emulated only, not yet tested on physical hardware)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="with an open-gate apply/putback (or screen/hdmi32): also HDMI Cinema OSD 3:2 rect preservation (m46/m47 apply, m48 putback; offline-emulated only, not yet tested on physical hardware)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -468,13 +474,15 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + HDMI_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("dsqmenu-check", "hdmi32-check", "hdmi32-pro-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
+    if (a.hdmi32 or a.hdmi32_pro) and not (state or a.what in ("screen", "screen-putback", "hdmi32", "hdmi32-putback", "hdmi32-pro", "hdmi32-pro-putback")):
+        raise SystemExit("--hdmi32 / --hdmi32-pro go with an open-gate apply/putback, screen, hdmi32 or hdmi32-pro. Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,7 +499,17 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "hdmi32", "hdmi32-pro")
+    if a.hdmi32 or a.hdmi32_pro:
+        want_h32 = a.hdmi32 or ("m44" in steps) or ("m45" in steps)
+        want_pro = a.hdmi32_pro or ("m47" in steps) or ("m48" in steps)
+        base = tuple(k for k in steps if k not in ("m43", "m44", "m45", "m46", "m47", "m48"))
+        if applying:
+            hdmi_seq = (("m43", "m44") if want_h32 else ()) + (("m46", "m47") if want_pro else ())
+            steps = base + hdmi_seq
+        else:
+            hdmi_seq = (("m48",) if want_pro else ()) + (("m45",) if want_h32 else ())
+            steps = hdmi_seq + base
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -559,8 +577,11 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    if a.what in HDMI_STATES or a.hdmi32 or a.hdmi32_pro:
+        say("HDMI 3:2 monitoring / Cinema OSD (hdmi32_zv_v1 / hdmi32_pro_zv_v1): offline-emulated only, not yet tested on physical hardware.")
+        say("  Volatile coprocessor RAM only (zero flash writes, zero reboot syscalls; battery out for 10 seconds returns stock).")
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what not in HDMI_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
