@@ -11,7 +11,7 @@ import zv_run  # noqa: E402
 
 class CineEiStep(unittest.TestCase):
     def test_libraries_are_present_and_pinned(self):
-        for step in ("c40", "c41", "c42", "t40", "t41", "t42", "i36", "i37", "i38", "h40", "h41", "h42"):
+        for step in ("c40", "c41", "c42", "t40", "t41", "t42", "i36", "i37", "i38", "h40", "h41", "h42", "c49", "c50", "c51"):
             name, sha, _ = zv_run.WRITE_STEPS[step]
             self.assertEqual(c.sha256((zv_run.S3 / name).read_bytes()), sha, step)
 
@@ -22,10 +22,15 @@ class CineEiStep(unittest.TestCase):
         self.assertEqual(zv_apply.STEPS["cineei-hud-check"], ("h40",))
         self.assertEqual(zv_apply.STEPS["cineei-hud"], ("h40", "h41"))
         self.assertEqual(zv_apply.STEPS["cineei-hud-putback"], ("h42",))
+        self.assertEqual(zv_apply.STEPS["cineei-ui-check"], ("c49",))
+        self.assertEqual(zv_apply.STEPS["cineei-ui"], ("c49", "c50"))
+        self.assertEqual(zv_apply.STEPS["cineei-ui-putback"], ("c51",))
         self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei"], True), ("c40", "t40", "i36", "c41", "t41", "i37"))
         self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei-putback"], False), ("i38", "t42", "c42"))
         self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei-hud"], True), ("h40", "h41"))
         self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei-hud-putback"], False), ("h42",))
+        self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei-ui"], True), ("c49", "c50"))
+        self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["cineei-ui-putback"], False), ("c51",))
         self.assertEqual(zv_apply.plan_for(zv_apply.STEPS["apply"], True)[0], "check")
 
     def test_launchers_exist(self):
@@ -48,6 +53,11 @@ class CineEiStep(unittest.TestCase):
             "cineei_hud/emu_cineei_hud_result.txt",
             "cineei_hud/cineei_hud_zv_v1.json",
             "cineei_hud/expected_ch_cineei_hud_zv_v1.h",
+            "ceiui/gen_ceiui_zv.py",
+            "ceiui/build_ceiui.py",
+            "ceiui/emu_ceiui_result.txt",
+            "ceiui/ceiui_zv_v1.json",
+            "ceiui/expected_cu_ceiui_zv_v1.h",
         ):
             self.assertTrue((base / rel).is_file(), rel)
 

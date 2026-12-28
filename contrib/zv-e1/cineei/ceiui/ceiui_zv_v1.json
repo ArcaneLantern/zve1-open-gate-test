@@ -1,0 +1,92 @@
+{
+ "design": "ceiui_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Optional Cine EI UI enhancements (OFFLINE-EMULATED ONLY): Main 1 Base ISO/EI dashboard tiles + Control Wheel Right shortcut (Base ISO / Exposure Index) + initial EI index normalization",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "window": [
+  "0x17d5000",
+  "0x17d50d8"
+ ],
+ "hooks": [
+  "0x1f7c718"
+ ],
+ "exclusive_with": [
+  "shutterangle3 (hook 0x1f7c718)"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "cave",
+   "va": "0x17d5000",
+   "old": "f0a922050000000001010000ae0200000000000000000000c0ab22050000000001010000ae020000000000000000000090ad22050000000001010000ae020000000000000000000078af22050000000001010000ae0200000000000000000000c8b022050000000001010000ae0200000000000000000000c0b422050000000001010000ae020000000000000000000078b622050000000001010000ae020000000000000000000048b822050000000001010000ae020000000000000000000020ba22050000000001010000ae0200000000000000000000",
+   "new": "290040b92b0180522b40a0722a010b4b5f090071080600540b3303f06cb948b99f0d0071810500546c0949b94c0500356ce149b90c0500356c014ab9cc0400352b3403b06c9148b99f05007141040054ab3303906de146b9ab0900517f050071a80300540c0840b99f090071490100548b1d00517f050071e90000548b3d00517f150071890000548b3d03517f050071280200545f09007160010054bf090071800000540b0b80524b43a07203000014ab148052cb42a0726b010a0b2b0000b9c0035fd62b0080520b00a4722b0000b9c0035fd601ef0414"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "tbl1",
+   "va": "0x5855040",
+   "old": "ae1db9030000000000000000000000003d010000bf010000480000001e000000b10000003b65000225600602",
+   "new": "ae1db90300000000000000000000000008010000bf010000a80000001e000000b10000003b65000226600602"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "tbl2",
+   "va": "0x58487a0",
+   "old": "ae1db9030000000000000000000000003d010000bf010000480000001e000000b10000003b65000225600602",
+   "new": "ae1db9030000000000000000000000002f01000053020000a80000001e000000b10000003b65000226600602"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "slot1",
+   "va": "0x5469c9c",
+   "old": "0000000000000000",
+   "new": "0100000007000000"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "slot2",
+   "va": "0x54b0a64",
+   "old": "0000000000000000",
+   "new": "0100000008000000"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "ptr1",
+   "va": "0x59babf8",
+   "old_rel": "0x3baf068",
+   "new_rel": "0x3bb06d0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "ptr2",
+   "va": "0x59bb970",
+   "old_rel": "0x3bb6260",
+   "new_rel": "0x3bb06d0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "hook",
+   "va": "0x1f7c718",
+   "old": "7051e697",
+   "new": "3a62e197"
+  }
+ ],
+ "runtime_normalize": [
+  {
+   "va": "0x7e4b1a0",
+   "if_eq": 13,
+   "set": 7
+  },
+  {
+   "va": "0x7e4b1d8",
+   "if_eq": 25,
+   "set": 19
+  }
+ ],
+ "not_checked": [
+  "on a camera (OFFLINE-EMULATED ONLY)"
+ ]
+}

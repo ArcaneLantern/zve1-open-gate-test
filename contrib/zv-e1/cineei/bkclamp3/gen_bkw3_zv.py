@@ -28,6 +28,7 @@ STUB_PAGE = 0x567D000
 THREAD, THREAD_CALL, THREAD_TAIL = 0x34791BC, 0x347926C, 0x347925C
 WRAPPER, WRAPPER_TAIL = 0x34792AC, 0x34792B8
 BKID_A, BKID_B = 0x02CF1018, 0x02CF1019
+BKID_DSQ = 0x02CF1744
 DIRECT_SITES = (0x34796F0, 0x34798B4, 0x34798C8, 0x3479924, 0x3479980, 0x34799DC, 0x3479FB8, 0x347A0FC, 0x347AA30, 0x347AA44, 0x347AA58, 0x347AAA0, 0x347AAB4, 0x347B67C, 0x347BA4C)
 PAGE, RING_OFF = 0x9691000, 0xF00
 RING_N, ENTRY = 8, 16
@@ -79,10 +80,10 @@ SUB_W14_2 = 0x51000800 | (14 << 5) | 14                      # sub  w14, w14, #2
 RING_N, ENTRY = 4, 32
 RING_SIZE = 16 + ENTRY * RING_N           # 144
 WORKER_RET, THREAD_RET = 0x2FAA864, 0x3479270
-SLOT_A, SLOT_B = 0xDF0, 0xDF8
+SLOT_DSQ, SLOT_A, SLOT_B = 0xDE8, 0xDF0, 0xDF8
 TAKEN = {"shutter-angle": (0x17D2000, 0x17D2C00), "ftptrace/ceitrace": (0x17D2C18, 0x17D2D18), "ceitrace2": (0x17D2D20, 0x17D2F60), "bkrec": (0x17D2F60, 0x17D3000), "eirec": (0x17D3008, 0x17D3098),
          "pret": (0x17D3200, 0x17D32C0), "monrec": (0x17D3400, 0x17D34A8), "bkwrec": (0x17D3600, 0x17D3678), "bkclamp": (0x17D3800, 0x17D3848), "bkwrec2": (0x17D3A00, 0x17D3A78), "bkclamp2": (0x17D3C00, 0x17D3C90), "cineei2": (0x17D4000, 0x17D4170), "lcdcycle": (0x17D6000, 0x17D65B4)}
-MODES = {"clamp3": dict(name="bkclamp3_zv_v1", start=0x17D3E00, size=144, words=36)}
+MODES = {"clamp3": dict(name="bkclamp3_zv_v1", start=0x17D3E00, size=192, words=47)}
 # hook words of the only two designs whose RAM overlaps the slots (bkrec / ceitrace2 ring): guards, so that the check refuses while they are applied (stock word, checked against the file)
 EXCL = ((0x353EDA0, 0x910103A0, "bkrec"), (0x3397128, 0xF9400821, "ceitrace2"), (0x3397138, 0xF9400821, "ceitrace2"), (0x2754D74, 0xA9B77BFD, "ceitrace2"), (0x275558C, 0xA9B77BFD, "ceitrace2"))
 def ldr_x(rt, rn, off):
@@ -106,12 +107,12 @@ def island_clamp3(base):
     def br(name, cond, rt=None):
         fix[len(w)] = (name, cond, rt)
         w.append(0)
-    w.append(MOVZ_W15)                                                       # 0  mov w15, #0x1018
-    w.append(MOVK_W15)                                                       # 1  movk w15, #0x2cf, lsl #16
-    w.append(SUB_W14)                                                        # 2  sub w14, w1, w15
-    w.append(CMP_W14_2)                                                      # 3  cmp w14, #2
-    br("END", CC_HS)                                                         # 4  b.hs END                       not BKID 0x02cf1018 / 0x02cf1019
-    br("END", None, 2)                                                       # 5  cbz x2, END
+    br("END", None, 2)                                                       # 0  cbz x2, END
+    w.append(MOVZ_W15)                                                       # 1  mov w15, #0x1018
+    w.append(MOVK_W15)                                                       # 2  movk w15, #0x2cf, lsl #16
+    w.append(SUB_W14)                                                        # 3  sub w14, w1, w15
+    w.append(CMP_W14_2)                                                      # 4  cmp w14, #2
+    br("DSQ", CC_HS)                                                         # 5  b.hs DSQ                       not BKID 0x02cf1018 / 0x02cf1019 -> check De-Squeeze
     w.append(ldrb_w(14, 2))                                                  # 6  ldrb w14, [x2]                 the LOW BYTE of the payload (the value)
     w.append(SUB_W14_2)                                                      # 7  sub w14, w14, #2
     w.append(CMP_W14_2)                                                      # 8  cmp w14, #2
@@ -131,33 +132,46 @@ def island_clamp3(base):
     w.append(0xEB00001F | (17 << 16) | (14 << 5))                            # 21 cmp x14, x17
     br("END", CC_NE)                                                         # 22 b.ne END                       any other caller: unchanged
     w.append(adrp(16, pc(), PAGE))                                           # 23 adrp x16, 0x9691000
-    w.append(0x91000000 | (SLOT_B << 10) | (16 << 5) | 16)                   # 24 add x16, x16, #0xf08           slot B (the Backup thread)
+    w.append(0x91000000 | (SLOT_B << 10) | (16 << 5) | 16)                   # 24 add x16, x16, #0xdf8           slot B (the Backup thread)
     br("COPY", None)                                                         # 25 b COPY
     lab = {"SLOTA": len(w)}
     w.append(adrp(16, pc(), PAGE))                                           # 26 adrp x16, 0x9691000
-    w.append(0x91000000 | (SLOT_A << 10) | (16 << 5) | 16)                   # 27 add x16, x16, #0xf00           slot A (the request worker)
+    w.append(0x91000000 | (SLOT_A << 10) | (16 << 5) | 16)                   # 27 add x16, x16, #0xdf0           slot A (the request worker)
     lab["COPY"] = len(w)
     w.append(ldr_x(14, 2, 0))                                                # 28 ldr x14, [x2]                  the 8 payload bytes
     w.append(0xD340FC00 | (8 << 16) | (14 << 5) | 14)                        # 29 lsr x14, x14, #8
     w.append(0xD3400000 | (56 << 16) | (55 << 10) | (14 << 5) | 14)          # 30 lsl x14, x14, #8               low byte cleared
     w.append(0xB2400000 | (14 << 5) | 14)                                    # 31 orr x14, x14, #1               ... and set to 1
-    w.append(str_x(14, 16, 0))                                               # 32 str x14, [x16]                 the ONE store: the private slot
+    w.append(str_x(14, 16, 0))                                               # 32 str x14, [x16]                 private slot write (original buffer never touched)
     w.append(0xAA1003E2)                                                     # 33 mov x2, x16                    the Backup receives the private copy
+    br("END", None)                                                          # 34 b END
+    lab["DSQ"] = len(w)
+    w.append(movz_w(15, BKID_DSQ & 0xFFFF))                                  # 35 mov w15, #0x1744
+    w.append(movk_w16(15, BKID_DSQ >> 16))                                   # 36 movk w15, #0x2cf, lsl #16      -> w15 = 0x02cf1744 (De-Squeeze)
+    w.append(0x6B0F003F)                                                     # 37 cmp w1, w15
+    br("END", CC_NE)                                                         # 38 b.ne END
+    w.append(ldrb_w(14, 2))                                                  # 39 ldrb w14, [x2]
+    br("END", None, 14)                                                      # 40 cbz x14, END                   already 0 (Off): pass through unchanged
+    w.append(adrp(16, pc(), PAGE))                                           # 41 adrp x16, 0x9691000
+    w.append(0x91000000 | (SLOT_DSQ << 10) | (16 << 5) | 16)                 # 42 add x16, x16, #0xde8           private De-Squeeze slot
+    w.append(str_x(31, 16, 0))                                               # 43 str xzr, [x16]                 clamp saved De-Squeeze to 0 (Off)
+    w.append(0xAA1003E2)                                                     # 44 mov x2, x16                    the Backup receives the zero slot
     lab["END"] = len(w)
-    w.append(adrp(16, pc(), STUB_PAGE))                                      # 34 adrp x16, 0x567d000
-    w.append(b(pc(), STUB + 4))                                              # 35 b 0x17deab4
+    w.append(adrp(16, pc(), STUB_PAGE))                                      # 45 adrp x16, 0x567d000
+    w.append(b(pc(), STUB + 4))                                              # 46 b 0x17deab4
     for k, (name, cond, rt) in fix.items():
         to = base + 4 * lab[name]
-        if name == "COPY" and cond is None and rt is None:
+        if cond is None and rt is None:
             w[k] = b(base + 4 * k, to)
         elif rt is not None:
             w[k] = cbz(rt, base + 4 * k, to)
         else:
             w[k] = bcond(base + 4 * k, to, cond)
-    assert len(w) == 36
+    assert len(w) == 47
     return w
-WANT = {"clamp3": ["mov", "movk", "sub", "cmp", "b.hs", "cbz", "ldrb", "sub", "cmp", "b.hs", "adr", "mov", "movk", "sub", "sub", "mov", "movk", "cmp", "b.eq", "mov", "movk", "cmp", "b.ne", "adrp", "add", "b",
-                   "adrp", "add", "ldr", "lsr", "lsl", "orr", "str", "mov", "adrp", "b"]}
+WANT = {"clamp3": ["cbz", "mov", "movk", "sub", "cmp", "b.hs", "ldrb", "sub", "cmp", "b.hs", "adr", "mov", "movk", "sub", "sub", "mov", "movk", "cmp", "b.eq", "mov", "movk", "cmp", "b.ne", "adrp", "add", "b",
+                   "adrp", "add", "ldr", "lsr", "lsl", "orr", "str", "mov", "b",
+                   "mov", "movk", "cmp", "b.ne", "ldrb", "cbz", "adrp", "add", "str", "mov", "adrp", "b"]}
 
 def check_funnel(z):
     """Static facts the designs rely on, all asserted against the file."""
@@ -208,7 +222,7 @@ def check_funnel(z):
                     vals[reg] = vals[reg] | (((w >> 5) & 0xFFFF) << 16)
         ids = [v for v in vals.values() if v > 0xFFFF]
         assert ids, "no BKID constant found before the direct call at %#x" % site
-        assert not any(v in (BKID_A, BKID_B) for v in ids), "the direct call at %#x passes the Log Shooting BKID" % site
+        assert not any(v in (BKID_A, BKID_B, BKID_DSQ) for v in ids), "the direct call at %#x passes a clamped BKID" % site
     return len(calls), len(tails)
 def rela_info(z):
     shoff = struct.unpack_from("<Q", z, 0x28)[0]
@@ -249,12 +263,12 @@ def build(z, mode, out_dir):
         if d.mnemonic in ("str", "ldr", "ldrb"):
             assert "sp" not in d.op_str, "%#x touches the stack" % d.address
     if mode == "clamp3":
-        assert len(stores) == 1 and stores[0].op_str == "x14, [x16]", "the clamp island must contain exactly one store, into its private slot: %s" % [(s.address, s.op_str) for s in stores]
+        assert len(stores) == 2 and stores[0].op_str == "x14, [x16]" and stores[1].op_str == "xzr, [x16]", "the clamp island must contain exactly two stores into private slots: %s" % [(s.address, s.op_str) for s in stores]
         assert not any(d.mnemonic in ("strb", "stur", "str") and d.op_str.endswith("[x2]") for d in dis), "the clamp must never write through x2"
-    ram = (PAGE + SLOT_A, PAGE + SLOT_A + 16)
-    assert ram == (0x9691DF0, 0x9691E00), ram
+    ram = (PAGE + SLOT_DSQ, PAGE + SLOT_A + 16)
+    assert ram == (0x9691DE8, 0x9691E00), ram
     assert ram[0] >= FW_BSS_END and ram[1] <= CINE_EI_UNDO[0], "the slots must lie in the ring 0x9691db8..0x9691e00 (above the firmware .bss, below the Cine EI undo area)"
-    assert ram[0] >= 0x9691DB8 + 8 + 16 * 3, "the slots must be the 4th ring entry of bkrec / ceitrace2 (header and the first three entries untouched)"
+    assert ram[0] >= 0x9691DB8 + 8 + 16 * 2, "the slots must lie inside the tail of the bkrec / ceitrace2 ring (header and first two entries untouched)"
     sites, patches = [], []
     for o in range(0, size, 16):
         n = min(16, size - o)
@@ -287,13 +301,13 @@ def build(z, mode, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / ("expected_pb_%s.h" % name)).write_bytes(("\n".join(h) + "\n").encode("ascii"))
-    title = "Backup-only clamp, third generation (research): a saved Log Shooting payload whose low byte is 2 or 3 is stored as 1 for the two known callers; the original buffer is never written, the live Cine EI state is untouched; private slots outside the shared page tail, refuses while bkrec / ceitrace2 are applied"
+    title = "Backup-only clamp, third generation v2 (research): clamps Log Shooting 0x02cf1018/0x02cf1019 (low byte 2/3 -> 1) for the two known callers and De-Squeeze 0x02cf1744 (non-zero -> 0); original buffer is never written, private slots outside the shared page tail, refuses while bkrec / ceitrace2 are applied"
     des = dict(design=name, build="zve1_202", camera="ZV-E1, firmware 2.02", title=title, source="own design", artifact_sha256={"appFw.so": ZV_SHA}, hooks=[hex(STUB)],
-               ram=[hex(ram[0]), hex(ram[1])], window=[hex(cave), hex(cave + size)], bkids=[hex(BKID_A), hex(BKID_B)], patches=patches, not_checked=["on a camera"])
+               ram=[hex(ram[0]), hex(ram[1])], window=[hex(cave), hex(cave + size)], bkids=[hex(BKID_A), hex(BKID_B), hex(BKID_DSQ)], patches=patches, not_checked=["on a camera (De-Squeeze 0x02cf1744 clamp is offline-emulated only)"])
     if mode == "clamp3":
         des["exclusive_with"] = ["bkrec", "ceitrace2"]
         des["callers"] = [hex(WORKER_RET), hex(THREAD_RET)]
-        des["slots"] = [hex(PAGE + SLOT_A), hex(PAGE + SLOT_B)]
+        des["slots"] = [hex(PAGE + SLOT_DSQ), hex(PAGE + SLOT_A), hex(PAGE + SLOT_B)]
     (out / ("%s.json" % name)).write_bytes((json.dumps(des, indent=1) + "\n").encode("utf8"))
     print("%s: %d chunks + 1 hook, %d entries; code used %d of %d bytes at %#x; RAM %#x..%#x" %
           (name, sum(1 for s in sites if s[2] and cave <= s[0] < cave + size), len(allsites), 4 * len(words), size, cave, ram[0], ram[1]))

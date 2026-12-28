@@ -9,7 +9,7 @@ RAM-only Cine EI suite unlocking Sony's built-in **Cine EI**, **Cine EI Quick**,
 2. **`ceiiso_zv_v1` (`t40` check / `t41` apply / `t42` putback)** — `contrib/zv-e1/cineei/ceiiso/`:
    - Single atomic 8-byte pointer write in `appFw.so` `.data` (`0x5a79920 <- ALCIN_UUD`) so selecting Cine EI automatically forces ISO to Base ISO (`800` / `12800`) and turning Cine EI Off cleanly restores the previous ISO.
 3. **`bkclamp3_zv_v1` (`i36` check / `i37` apply / `i38` putback)** — `contrib/zv-e1/cineei/bkclamp3/`:
-   - Intercepts Backup writes to `BKID_APP_SETTING_LOG_SHOOTING` (`0x02cf1018`) and clamps low byte `2` / `3` (Cine EI Quick / Cine EI) to `1` (stock Flexible ISO) using a private 8-byte copy (`0x9691df0..0x9691e00`, outside the shared page tail). Live Cine EI stays active in RAM, while Backup never stores an unsupported value — making cold boots and sudden battery pulls safe.
+   - Intercepts Backup writes to `BKID_APP_SETTING_LOG_SHOOTING` (`0x02cf1018`/`0x02cf1019`) and clamps low byte `2` / `3` (Cine EI Quick / Cine EI) to `1` (stock Flexible ISO), and also clamps De-Squeeze `0x02cf1744` non-zero values to `0` (Off) using private 8-byte copies (`0x9691de8..0x9691e00`, outside the shared page tail). Live Cine EI stays active in RAM, while Backup never stores an unsupported value — making cold boots and sudden battery pulls safe. (The `0x02cf1744` De-Squeeze clamp addition is **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**.)
 
 ## Usage
 
@@ -38,6 +38,20 @@ Or use `macos/cineei_apply.command` / `macos/cineei_putback.command` (macOS) or 
 python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud-check
 python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud
 python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud-putback
+```
+
+## Optional Step: Main 1 Base ISO/EI Tiles & Control Wheel Right Shortcut (`ceiui`)
+
+5. **`ceiui_zv_v1` (`c49` check / `c50` apply / `c51` putback)** — `contrib/zv-e1/cineei/ceiui/` (**OFFLINE-EMULATED ONLY — not yet tested on physical hardware**):
+   - Enables Main 1 Base ISO and ISO / Exposure Index dashboard tiles (`0x59babf8`, `0x59bb970 -> 0x3bb06d0`; rects/IDs at `0x5855040`, `0x58487a0`; slot enables at `0x5469c9c`, `0x54b0a64`).
+   - Hooks `appFw.so+0x1f7c718` to a 54-instruction cave at `0x17d5000..0x17d50d8` (`.rela.dyn`) remapping **Control Wheel Right** in Movie Live View (menus/playback/dialogs closed) to **Switch Base ISO** in Cine EI (`2`) and **Exposure Index** in Cine EI Quick (`3`).
+   - Normalizes initial runtime EI indices (`0x7e4b1a0: 0xd -> 7`, `0x7e4b1d8: 0x19 -> 0x13`) on apply.
+   - **Exclusive with button-hooked `shutterangle3`**, which also hooks `appFw.so+0x1f7c718`.
+
+```bash
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-ui-check
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-ui
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-ui-putback
 ```
 
 ## Verification Status

@@ -28,8 +28,8 @@ CLAMP = True                                             # the recorder (bkwrec2
 STUB, THREAD_TAIL, WRAPPER = 0x17DEAB0, 0x347925C, 0x34792AC
 WORKER_RET, THREAD_RET = 0x2FAA864, 0x3479270
 WIN = int(design["window"][0], 16)
-RING = (0x9691DF0, 0x9691E00)                            # the two slots: the 4th entry of the bkrec / ceitrace2 ring 0x9691db8..0x9691e00
-SLOT_A, SLOT_B = 0x9691DF0, 0x9691DF8
+RING = (0x9691DE8, 0x9691E00)                            # three private 8-byte slots inside bkrec / ceitrace2 ring 0x9691db8..0x9691e00
+SLOT_DSQ, SLOT_A, SLOT_B = 0x9691DE8, 0x9691DF0, 0x9691DF8
 RAMPG = 0x9691000
 GOTPG = 0x567D000
 GOT_SLOT = 0x567DD18
@@ -39,7 +39,7 @@ STACK_BASE, STACK_TOP = 0x70000000, 0x70008000
 HEAP, HEAP_END = 0x70100000, 0x70110000
 BASES = (0, 0x7F60C49000, 0x7F60C4A000)
 IMG = min(len(z), 0x4B0A8F8)
-BKA, BKB = 0x02CF1018, 0x02CF1019
+BKA, BKB, BKDSQ = 0x02CF1018, 0x02CF1019, 0x02CF1744
 X = lambda n: getattr(A, "UC_ARM64_REG_X%d" % n)
 ok = [0, 0]
 def check(c, t):
@@ -144,9 +144,12 @@ def evaluate(base, cases, label, mutate=None, level="stub"):
             problems.append("%s: the patched run raised %s" % (tag, p["err"]))
             continue
         lrk_eff = {"stub": lrk, "thread": "thread", "wrapper": "worker"}[level]
-        hit = bkid in (BKA, BKB) and not (null and level == "stub")
+        hit_log = bkid in (BKA, BKB) and not (null and level == "stub")
+        hit_dsq = bkid == BKDSQ and not (null and level == "stub")
         if CLAMP:
-            clamp_expected = hit and low in (2, 3) and lrk_eff in ("worker", "thread")
+            clamp_log = hit_log and low in (2, 3) and lrk_eff in ("worker", "thread")
+            clamp_dsq = hit_dsq and low != 0
+            clamp_expected = clamp_log or clamp_dsq
             ex = {14, 15, 16, 17} | ({2} if clamp_expected else set())
             if not same_except(s["r"], p["r"], ex - {16, 17}):
                 problems.append("%s: registers differ: %s" % (tag, [i for i in range(31) if i not in ex - {16, 17} and s["r"][i] != p["r"][i]]))
@@ -157,17 +160,22 @@ def evaluate(base, cases, label, mutate=None, level="stub"):
                 problems.append("%s: GOT / stack / heap / global page differ from stock (the original buffers must never be written)" % tag)
             off = RING[0] - RAMPG
             rs, rp = s["post"][4], p["post"][4]
-            if rs[:off] != rp[:off] or rs[off + 16:] != rp[off + 16:]:
+            if rs[:off] != rp[:off] or rs[off + (RING[1] - RING[0]):] != rp[off + (RING[1] - RING[0]):]:
                 problems.append("%s: the RAM page differs outside the slot block" % tag)
             if clamp_expected:
-                slot = SLOT_A if lrk_eff == "worker" else SLOT_B
-                want = bytearray(p["payload"][:8])
-                want[0] = 1
+                if clamp_dsq:
+                    slot = SLOT_DSQ
+                    want = bytes(8)
+                else:
+                    slot = SLOT_A if lrk_eff == "worker" else SLOT_B
+                    wb = bytearray(p["payload"][:8])
+                    wb[0] = 1
+                    want = bytes(wb)
                 if p["r"][2] != base + slot:
                     problems.append("%s: x2 = %#x, want the slot %#x" % (tag, p["r"][2], base + slot))
                 got = bytes(p["m"].mem_read(base + slot, 8))
-                if got != bytes(want):
-                    problems.append("%s: the slot reads %s, want %s" % (tag, got.hex(), bytes(want).hex()))
+                if got != want:
+                    problems.append("%s: the slot reads %s, want %s" % (tag, got.hex(), want.hex()))
                 if len(p["w"]) != 1 or p["w"][0] != (base + slot, 8):
                     problems.append("%s: the patched run's writes are %s, want exactly one 8-byte write into the slot" % (tag, [(hex(a), sz) for a, sz in p["w"]]))
                 if bytes(p["m"].mem_read(p["where"], 8)) != p["payload"][:8] and level != "thread":
@@ -180,9 +188,9 @@ def evaluate(base, cases, label, mutate=None, level="stub"):
                 if p["post"][4] != p["pre"][4]:
                     problems.append("%s: the RAM page changed although no clamp is expected" % tag)
     return problems
-BKIDS = [BKA, BKB, BKA - 1, BKB + 1, 0x02CF0332, 0x02CF1018 ^ 0x80000000, 0x010704FD, 0, 0xFFFFFFFF, 0x02CF1017, 0x02CF101A]
+BKIDS = [BKA, BKB, BKDSQ, BKDSQ - 1, BKDSQ + 1, BKA - 1, BKB + 1, 0x02CF0332, 0x02CF1018 ^ 0x80000000, 0x010704FD, 0, 0xFFFFFFFF, 0x02CF1017, 0x02CF101A]
 LOWS = [0, 1, 2, 3, 4, 0xFF, 0x82]
-CASES = [(b, v, k, False) for b in BKIDS for v in LOWS for k in LR_KINDS] + [(BKA, 3, "worker", True), (BKB, 2, "thread", True), (0x02CF0332, 3, "worker", True), (BKA, 3, "other", True)]
+CASES = [(b, v, k, False) for b in BKIDS for v in LOWS for k in LR_KINDS] + [(BKA, 3, "worker", True), (BKB, 2, "thread", True), (BKDSQ, 5, "worker", True), (BKDSQ, 5, "other", True), (0x02CF0332, 3, "worker", True), (BKA, 3, "other", True)]
 def must_catch(label, mutate, level="stub", cases=None):
     pr = []
     for base in BASES[:2]:
@@ -238,12 +246,12 @@ check(cs[False][0] == 4, "the stock stub is 4 instructions (adrp / ldr / add / b
 print("      cost: stock stub %d instructions; patched: other BKID %d, Log Shooting %d" % (cs[False][0], cs[False][1], cs[True][1]))
 # ---- negative tests
 if CLAMP:
-    must_catch("replay of the stub's first word dropped", word(34, NOP))
-    must_catch("the BKID filter dropped (clamps every BKID)", word(4, NOP))
+    must_catch("replay of the stub's first word dropped", word(45, NOP))
+    must_catch("the BKID filter dropped (clamps every BKID)", word(5, NOP))
     must_catch("also clamps the low byte 1 (the test is value - 1)", word(7, 0x51000400 | (14 << 5) | 14))
     must_catch("writes 1 into the live buffer instead of redirecting x2", word(32, 0xF9000000 | (2 << 5) | 14))
     must_catch("uses x13 as scratch", word(6, 0x39400000 | (2 << 5) | 13))
-    must_catch("null payload pointer not guarded", word(5, NOP))
+    must_catch("null payload pointer not guarded", word(0, NOP))
     must_catch("no caller filter (every caller is clamped)", word(22, NOP))
     must_catch("the low byte is not set to 1 (orr dropped)", word(31, NOP))
     must_catch("the low byte is not cleared first (lsl dropped)", word(30, NOP))
@@ -251,6 +259,9 @@ if CLAMP:
     must_catch("compares the whole word, not the low byte (ldr w14 instead of ldrb)", word(6, 0xB9400000 | (2 << 5) | 14))
     must_catch("the library base is not subtracted", word(13, NOP))
     must_catch("x2 is not redirected", word(33, NOP))
+    must_catch("De-Squeeze 0x02cf1744 clamp dropped", word(38, NOP))
+    must_catch("De-Squeeze writes into live buffer instead of slot", word(43, 0xF9000000 | (2 << 5) | 31))
+    must_catch("De-Squeeze clamps value 0 unnecessarily", word(40, NOP))
 # ---- NEW (task BK3)
 import re
 ROOT = Path(__file__).resolve().parents[4]
@@ -269,6 +280,10 @@ for base in BASES:
     run(m, base, THREAD_TAIL, {29: FRAME})
     want[SLOT_B - RAMPG:SLOT_B - RAMPG + 8] = bytes([1, 7, 7, 7, 7, 7, 7, 7])
     check(bytes(m.mem_read(base + RAMPG, 0x1000)) == bytes(want), "co-residence, base %#x: then a Backup-thread clamp (bank B): only slot B changed more" % base)
+    m.mem_write(base + GLOB + GBUF, bytes([5, 9, 8, 7, 6, 5, 4, 3]))
+    run(m, base, WRAPPER, {0: BKDSQ, 1: base + GLOB + GBUF, 30: base + WORKER_RET})
+    want[SLOT_DSQ - RAMPG:SLOT_DSQ - RAMPG + 8] = bytes(8)
+    check(bytes(m.mem_read(base + RAMPG, 0x1000)) == bytes(want) and bytes(m.mem_read(base + GLOB + GBUF, 8)) == bytes([5, 9, 8, 7, 6, 5, 4, 3]), "co-residence, base %#x: then a De-Squeeze 0x02cf1744 clamp: only slot DSQ zeroed, caller buffer untouched" % base)
 # (b) EXCLUSION: guards over the hook words of bkrec and ceitrace2 in the header (stock bytes of the file); their patches make the check refuse
 HDR = next((c for c in (Path(sys.argv[2]).with_name("expected_pb_bkclamp3_zv_v1.h"), ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper/expected_pb_bkclamp3_zv_v1.h", Path(__file__).resolve().parent / "built/expected_pb_bkclamp3_zv_v1.h") if c.exists()), None)
 assert HDR is not None, "expected_pb_bkclamp3_zv_v1.h not found next to the design json, in the kit's helper folder or in bkw3/built"
@@ -294,7 +309,7 @@ for other in ("bkrec_zv_v1", "ceitrace2_zv_v1"):
     bad = sorted(a for a, b in guards.items() if bytes(img[a:a + len(b)]) != b)
     check(bool(bad) and all(EXCL.get(a) == other.split("_")[0] for a in bad), "exclusion: with %s applied %d of bkclamp3's guards mismatch (%s): its check refuses" % (other, len(bad), ", ".join(hex(a) for a in bad)))
 # (c) the slot block = the 4th ring entry of bkrec / ceitrace2, inside the dumpm range ct2_ring
-check(RING == (0x9691DB8 + 8 + 16 * 3, 0x9691E00) and SLOT_A == RING[0] and SLOT_B == RING[0] + 8, "the slots are the LAST 16 bytes of the ring 0x9691db8..0x9691e00 (ring header 8 bytes + 3 entries of 16 bytes below them), above the firmware .bss end 0x9691db8, below the Cine EI undo area 0x9691e00")
+check(RING == (0x9691DB8 + 8 + 16 * 2 + 8, 0x9691E00) and SLOT_DSQ == RING[0] and SLOT_A == RING[0] + 8 and SLOT_B == RING[0] + 16, "the 3 slots are the LAST 24 bytes of the ring 0x9691db8..0x9691e00 (0x9691de8..0x9691e00), above the firmware .bss end 0x9691db8, below the Cine EI undo area 0x9691e00")
 MR = ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper_zv/zv_probe_m_ranges.h"
 if MR.exists():
     mm = re.search(r'"ct2_ring",\s*(0x[0-9a-fA-F]+),\s*(0x[0-9a-fA-F]+)', MR.read_text())

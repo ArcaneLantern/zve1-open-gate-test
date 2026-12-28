@@ -1,0 +1,24 @@
+PASS: cave: Cine EI press -> Base ISO (got 0x21600a5, want 0x21600a5)
+PASS: cave: Cine EI repeat -> Base ISO+1 (got 0x21600a6, want 0x21600a6)
+PASS: cave: Cine EI release -> swallowed (got 0x20000001, want 0x20000001)
+PASS: cave: Cine EI Quick press -> EI (got 0x21a0058, want 0x21a0058)
+PASS: cave: Cine EI Quick repeat -> EI+1 (got 0x21a0059, want 0x21a0059)
+PASS: cave: Cine EI Quick release -> swallowed (got 0x20000001, want 0x20000001)
+PASS: cave: pres 20 (allowed) (got 0x21600a5, want 0x21600a5)
+PASS: cave: pres 207 (allowed) (got 0x21600a5, want 0x21600a5)
+PASS: cave: other button untouched (got 0x2010008, want 0x2010008)
+PASS: cave: stills mode untouched (got 0x2010009, want 0x2010009)
+PASS: cave: menu open untouched (got 0x2010009, want 0x2010009)
+PASS: cave: playback open untouched (got 0x2010009, want 0x2010009)
+PASS: cave: Log Flexible ISO untouched (got 0x2010009, want 0x2010009)
+PASS: cave: other presenter untouched (got 0x2010009, want 0x2010009)
+PASS: c49 check on stock -> READY, 0 writes
+PASS: c50 apply -> DONE, 10 writes (8 sites + 2 EI norm)
+PASS: c50 normalized EI indices 0xd->7 and 0x19->0x13
+PASS: c49 check on applied -> APPLIED, 0 writes
+PASS: c50 re-apply -> NOTHING TO DO, 0 writes
+PASS: c51 put back -> DONE, 8 writes
+PASS: c49 check after put back -> READY, 0 writes
+PASS: c51 re-putback -> NOTHING TO DO, 0 writes
+PASS: c50 guard mismatch -> refused, 0 writes
+23 passed, 0 failed
