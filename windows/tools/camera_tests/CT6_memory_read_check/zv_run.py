@@ -79,6 +79,24 @@ WRITE_STEPS = {
     # The step of kits before 1.1, burst80_zv_v1 (T16), cannot be applied from this kit: its table 0x1a08998 lies in a block that the camera saves (0x1a08906, item 0x300af),
     # so a battery pull may not undo it. Its put back T17 stays, for a camera that had it from an earlier kit.
     "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1 (the saved interval table: 80 -> 100 ms)"),
+    # Hardened Wi-Fi FTP Transfer settings UI v2 (contrib/zv-e1/ftp; hardware-verified on one PAL ZV-E1 2.02 on 2026-12-03: 7-step apply with 0 SD-mount crash, FTP Function ungreyed/toggled ON, clean battery pull to stock with no stuck FTP! icon, and clean reverse putback):
+    #   ftpbkclamp (f36/f37/f38): clamps Backup_write of FTP_FUNCTION (0x02cf03e0) & AUTO_FTP_TRANSFER (0x02cf03e8) 0x00->0x01 (OFF) so flash never persists FTP ON; MUST apply BEFORE o19/g19 and put back LAST
+    #   ftpinhibit4 (o19/o20): 42 pure FTP/server/FTPES/SFTP class-5 inhibit counters in appFw.so .bss (excludes rule-held ID 23097 and unrelated ID 16620)
+    #   ftpbytes (g19/g20): 37 per-item/per-choice inhibit bytes in appFw.so .bss incl. item 0x270 FTP Function (0x7e4c8e4)
+    #   ftpsub (X19/X20), ftpcols2 (n19/n20), ftprecs2 (s19/s20): Save/Load page and Wi-Fi-only FTP Transfer page (descriptor 0x558de20)
+    "f36": ("libJit_zv_f36.so", "e751a366152daedd7d49bf820a3aa649e0989126429922829788f463c7964c37", "check (read-only) ftpbkclamp_zv_v1: every guard and site; no write"),
+    "f37": ("libJit_zv_f37.so", "3fc86a15283324d74e3be16851f337806a4e201513d65a6843aeb8526e2c0384", "apply ftpbkclamp_zv_v1 (clamps flash Backup_write of FTP_FUNCTION & AUTO_FTP_TRANSFER 0x00->0x01 OFF; RAM-only FTP, composes with bkclamp3)"),
+    "f38": ("libJit_zv_f38.so", "e0f6f5d521b7feaa9165216eb267f3eaba2a2584f28f48f4b1d79b5b08f03798", "put back ftpbkclamp_zv_v1"),
+    "o19": ("libJit_zv_o19.so", "1e5e93f2eea6da742d23701341cc85e22522fdd245843cad25fd231220b2a78a", "apply ftpinhibit4_zv_v1 (removes class-5 start-up inhibit from the 42 pure FTP/server/FTPES/SFTP counters in appFw.so .bss; excludes rule-held ID 23097 & ID 16620)"),
+    "o20": ("libJit_zv_o20.so", "14d7bdb45d87c4b7ff2b82ff8744fbbf1cffa4066af9a2ef86c7c69a96a1af3b", "put back ftpinhibit4_zv_v1"),
+    "g19": ("libJit_zv_g19.so", "29d7e8baf425d3d8f021c616a77e251de4ac2e993759a91a3761bdf4f01f9ac2", "apply ftpbytes_zv_v1 (clears the 37 per-item and per-choice inhibit bytes of the FTP page in .bss incl. 0x7e4c8e4 for item 0x270 FTP Function, 1 -> 0)"),
+    "g20": ("libJit_zv_g20.so", "7660ad0af911719e96dac07d2b7f06556751b19793b0aa6fdccca4770ac10eab", "put back ftpbytes_zv_v1"),
+    "X19": ("libJit_zv_X19.so", "df7ae610057360ef7e5ba7dc2e7b66984abf027dc61f5d9b775b0d75e0a088ef", "apply ftpsub_zv_v1 (the FTP Save/Load settings page, descriptor 0x5552d30, its entries and their rows get the class-column flag for column 13; 31 words, appFw.so data)"),
+    "X20": ("libJit_zv_X20.so", "1516c0a82953180575af3dafbbbe52dfdc637c927cfa8e5cccbb8912430285a4", "put back ftpsub_zv_v1"),
+    "n19": ("libJit_zv_n19.so", "185189ff4674f252f16ebc5f03cdf2b069622110142d588c3e707b2bc15b21b4", "apply ftpcols2_zv_v1 (the Wi-Fi-only FTP Transfer page, descriptor 0x558de20, and its 14 items get the class-column flag of column 13; appFw.so data)"),
+    "n20": ("libJit_zv_n20.so", "641275fede900cf17cb8eeee7d7184f865f807f426f078f992e5182b9871b345", "put back ftpcols2_zv_v1"),
+    "s19": ("libJit_zv_s19.so", "facf702c8de08b3a45bfd3c91ae0965477fb47b7b0e7b578e1a0ff7b481d0e8f", "apply ftprecs2_zv_v1 (the choice records of the Wi-Fi-only FTP page's items, 32 records, get the class-column flag of column 13; appFw.so data)"),
+    "s20": ("libJit_zv_s20.so", "db45afa06ac91c45330d4e6fbaf96d6f496931ecc421cec4a45ccd49eb0eda7d", "put back ftprecs2_zv_v1"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
     "S16": ("libJit_zv_S16.so", "a82430f73be411ce2ea84ba53653d8460ad1855bf153eda83373adab82741683", "apply the screen words lcdfill_zv_v2 (the whole 3:2 picture on the 3:2 rear screen, and the focus-frame rectangles: 5 words)"),
     "S17": ("libJit_zv_S17.so", "86087137ad4e513bd3eb0fdf2a787f794f75ba2df7031c3ec53637927454876c", "put back the screen words lcdfill_zv_v2"),
@@ -151,7 +169,7 @@ WRITE_STEPS = {
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "f": 3300, "g": 3400, "n": 4000, "o": 3800, "s": 4100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
