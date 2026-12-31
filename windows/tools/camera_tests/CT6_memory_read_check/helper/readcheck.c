@@ -112,8 +112,8 @@
 #ifndef LEVEL
 #define LEVEL 1
 #endif
-#if LEVEL < 1 || LEVEL > 39 || LEVEL == 11
-#error "LEVEL must be 1 to 10, or 12 to 39"
+#if LEVEL < 1 || (LEVEL > 39 && (LEVEL < 43 || LEVEL > 48)) || LEVEL == 11
+#error "LEVEL must be 1 to 10, 12 to 39, or 43 to 48"
 #endif
 #if LEVEL >= 3 && defined(HOST_TEST)
 #error "levels 3 to 8 have no PC build: they call three functions of the camera's libsencore.so (see emu_built.py)"
@@ -208,7 +208,7 @@ static i64 sys_write(int fd, const void *b, u64 n) { return sc(NR_write, fd, (i6
 static i64 sys_close(int fd) { return sc(NR_close, fd, 0, 0, 0, 0, 0); }
 static i64 sys_getdents64(int fd, void *b, u64 n) { return sc(NR_getdents64, fd, (i64)b, (i64)n, 0, 0, 0); }
 static i64 sys_geteuid(void) { return sc(NR_geteuid, 0, 0, 0, 0, 0, 0); }
-#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39  /* a level 1 build contains no mapping call at all */
+#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39 || LEVEL == 43 || LEVEL == 46  /* a level 1 build contains no mapping call at all */
 static i64 sys_mmap_ro(int fd, u64 len, u64 off)
 {
     i64 r = sc(NR_mmap, 0, (i64)len, 1 /* PROT_READ */, 1 /* MAP_SHARED */, fd, (i64)off);
@@ -216,7 +216,7 @@ static i64 sys_mmap_ro(int fd, u64 len, u64 off)
 }
 #endif
 /* The only writable mapping call in this file (and levels 29 and 30's ad_map_code). Levels 4 to 6, 13, 14, 16 and 17 map their own transfer buffer to fill it; levels 19 and 20 map the pages of av-cam.bin's tables; levels 24 and 25 one page of a codec firmware copy at a time; levels 29 and 30 one page of av-cam.bin's data. */
-#if (LEVEL >= 4 && LEVEL <= 6) || LEVEL == 13 || LEVEL == 14 || LEVEL == 16 || LEVEL == 17 || LEVEL == 19 || LEVEL == 20 || LEVEL == 24 || LEVEL == 25 || LEVEL == 27 || LEVEL == 29 || LEVEL == 30 || LEVEL == 32
+#if (LEVEL >= 4 && LEVEL <= 6) || LEVEL == 13 || LEVEL == 14 || LEVEL == 16 || LEVEL == 17 || LEVEL == 19 || LEVEL == 20 || LEVEL == 24 || LEVEL == 25 || LEVEL == 27 || LEVEL == 29 || LEVEL == 30 || LEVEL == 32 || LEVEL == 44 || LEVEL == 45 || LEVEL == 47 || LEVEL == 48
 static i64 sys_mmap_rw(int fd, u64 len, u64 off)
 {
     i64 r = sc(NR_mmap, 0, (i64)len, 3 /* PROT_READ | PROT_WRITE */, 1 /* MAP_SHARED */, fd, (i64)off);
@@ -1622,11 +1622,11 @@ out:
 }
 #endif
 
-/* ------------------------------------------------------------------ levels 16 and 17: words of a RAM table */
+/* ------------------------------------------------------------------ levels 16, 17 and 43..48: words of a RAM table */
 
-#if LEVEL == 16 || LEVEL == 17
+#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 48)
 #ifndef WORDS_H
-#error "levels 16 and 17 need -DWORDS_H with the header that `gen_expected.py --words <design>` writes"
+#error "levels 16, 17 and 43 to 48 need -DWORDS_H with the header that `gen_expected.py --words <design>` writes"
 #endif
 #include WORDS_H                           /* ram_words, ram_guards, WORDS_DESIGN */
 
@@ -1636,6 +1636,7 @@ extern u64 cam_dmm_free(u32 handle) __asm__("_Z8dmm_freej");
 extern u32 sen_dma_transfer(u32 dir, u64 src, u64 dst, u32 size);   /* dir 0: coprocessor to buffer; dir 1: buffer to coprocessor */
 
 #define CP_PAGE 4096U
+#define F_RDONLY_SYNC (0 | 0x101000)       /* O_RDONLY | O_SYNC: for read-only check levels */
 #define F_RDWR_SYNC (2 | 0x101000)         /* O_RDWR | O_SYNC: for the helper's own buffer only */
 #define RAM_LO 0x400000000UL
 #define RAM_HI 0x500000000UL
@@ -1643,7 +1644,10 @@ extern u32 sen_dma_transfer(u32 dir, u64 src, u64 dst, u32 size);   /* dir 0: co
 #define CP_HI 0x10000000UL                 /* ... to 256 MB */
 #define N_WORDS (sizeof ram_words / sizeof ram_words[0])
 #define N_GUARDS (sizeof ram_guards / sizeof ram_guards[0])
-#if LEVEL == 16
+#define WORDS_IS_CHECK (LEVEL == 43 || LEVEL == 46)
+#define WORDS_IS_APPLY (LEVEL == 16 || LEVEL == 44 || LEVEL == 47)
+#define WORDS_IS_PUTBACK (LEVEL == 17 || LEVEL == 45 || LEVEL == 48)
+#if WORDS_IS_APPLY || WORDS_IS_CHECK
 #define FROM(s) ((s)->stock)               /* what a site must hold before */
 #define TO(s) ((s)->changed)               /* what it holds after */
 #define VERB "apply"
@@ -1654,7 +1658,11 @@ extern u32 sen_dma_transfer(u32 dir, u64 src, u64 dst, u32 size);   /* dir 0: co
 #endif
 
 static u64 l16_phys;
+#if WORDS_IS_CHECK
+static const u8 *l16_buf;
+#else
 static u8 *l16_buf;
+#endif
 
 static void put32(const char *what, u32 v)
 {
@@ -1662,18 +1670,21 @@ static void put32(const char *what, u32 v)
     puts_(what); puts_(" 0x"); puthex(b, 4);
 }
 
-/* THE ONLY READ TRANSFER IN LEVELS 16 AND 17: `len` bytes at `addr`, as the whole 64-byte lines they lie in, at most a page. Null if refused
+/* THE ONLY READ TRANSFER IN LEVELS 16, 17 AND 43..48: `len` bytes at `addr`, as the whole 64-byte lines they lie in, at most a page. Null if refused
    or failed. Not inlined, so that the built file has this one call with direction 0 (check_built.py counts). */
 __attribute__((noinline)) static const u8 *cp_read(u64 addr, u32 len)
 {
     u64 base = addr & ~63UL, end = (addr + len + 63) & ~63UL;
     if (addr < CP_LO || addr + len > CP_HI || end - base > CP_PAGE) return 0;
     u32 n = (u32)(end - base);
+#if !WORDS_IS_CHECK
     for (u32 i = 0; i < n; i++) l16_buf[i] = 0xee;                  /* so that a transfer that moves nothing cannot pass for a read */
+#endif
     if (sen_dma_transfer(0, base, l16_phys, n)) return 0;
     return l16_buf + (addr - base);
 }
-/* THE ONLY TRANSFER TOWARDS THE COPROCESSOR IN LEVELS 16 AND 17: the one 64-byte line a listed site lies in, as read a moment before,
+#if !WORDS_IS_CHECK
+/* THE ONLY TRANSFER TOWARDS THE COPROCESSOR IN LEVELS 16, 17, 44, 45, 47 AND 48: the one 64-byte line a listed site lies in, as read a moment before,
    with the site's four bytes replaced. Not inlined, so that the built file has this one call with direction 1 (check_built.py counts). */
 __attribute__((noinline)) static int word_write(const struct ram_word *s, const u8 *bytes)
 {
@@ -1683,25 +1694,82 @@ __attribute__((noinline)) static int word_write(const struct ram_word *s, const 
     for (u32 i = 0; i < 4; i++) at[i] = bytes[i];
     return sen_dma_transfer(1, l16_phys, base, 64) != 0;
 }
+#endif
+static int bytes4_eq(const u8 *a, const u8 *b)
+{
+    for (u32 i = 0; i < 4; i++) if (a[i] != b[i]) return 0;
+    return 1;
+}
+#ifdef WORDS_ORDERED
+static int words_is_first(const struct ram_word *words, u64 i)
+{
+    for (u64 k = 0; k < i; k++) if (words[k].address == words[i].address) return 0;
+    return 1;
+}
+#if !WORDS_IS_CHECK && !WORDS_IS_PUTBACK
+static int words_is_last(const struct ram_word *words, u64 i)
+{
+    for (u64 k = i + 1; k < N_WORDS; k++) if (words[k].address == words[i].address) return 0;
+    return 1;
+}
+#endif
+static const u8 *words_net_stock(const struct ram_word *words, u64 i)
+{
+    for (u64 k = 0; k < i; k++) if (words[k].address == words[i].address) return words[k].stock;
+    return words[i].stock;
+}
+static const u8 *words_net_target(const struct ram_word *words, u64 i)
+{
+    for (u64 k = N_WORDS; k-- > i + 1; ) if (words[k].address == words[i].address) return words[k].changed;
+    return words[i].changed;
+}
+static int words_holds_partly(const struct ram_word *words, u64 i, const u8 *p)
+{
+    const u8 *st = words_net_stock(words, i), *tg = words_net_target(words, i);
+    if (bytes4_eq(p, st) || bytes4_eq(p, tg)) return 0;
+    for (u64 k = 0; k < N_WORDS; k++)
+        if (words[k].address == words[i].address && (bytes4_eq(p, words[k].stock) || bytes4_eq(p, words[k].changed)))
+            return 1;
+    return 0;
+}
+#if !WORDS_IS_CHECK
+static int word_is_already_or_chained(const struct ram_word *words, u64 i, const u8 *p)
+{
+#if WORDS_IS_PUTBACK
+    for (u64 k = 0; k <= i; k++)
+        if (words[k].address == words[i].address && bytes4_eq(p, words[k].stock)) return 1;
+#else
+    for (u64 k = i; k < N_WORDS; k++)
+        if (words[k].address == words[i].address && bytes4_eq(p, words[k].changed)) return 1;
+#endif
+    return 0;
+}
+#endif
+#endif
+#if !WORDS_IS_CHECK
 /* What a site holds: 0 its FROM bytes, 1 its TO bytes, 2 something else, 3 the read failed. */
 static int word_state(const struct ram_word *s)
 {
     const u8 *p = cp_read(s->address, 4);
     if (!p) return 3;
-    int from = 1, to = 1;
-    for (u32 i = 0; i < 4; i++) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
-    return to ? 1 : from ? 0 : 2;
+    return bytes4_eq(p, TO(s)) ? 1 : bytes4_eq(p, FROM(s)) ? 0 : 2;
 }
+#endif
 static void say_word(const char *what, const struct ram_word *s) { put32(what, s->address); puts_(": "); }
 
 static void level16(void)
 {
-    static u8 done[N_WORDS];                                        /* 1: this run wrote the site */
     /* the tables are read through volatile pointers, so that they stay tables in the built file, where check_built.py compares them */
     const struct ram_word *volatile words = ram_words;
     const struct ram_guard *volatile guards = ram_guards;
     u32 handle = 0;
+#if WORDS_IS_CHECK
+    puts_("== level "); putnum(LEVEL); puts_(": check (read-only) the words of " WORDS_DESIGN "\n");
+#else
+    static u32 written[N_WORDS];                                    /* indices written by this run, in write order */
+    u64 n_written = 0;
     puts_("== level "); putnum(LEVEL); puts_(": " VERB " the words of " WORDS_DESIGN "\n");
+#endif
     l16_phys = cam_dmm_alloc(CP_PAGE, &handle);
     if (!l16_phys) { puts_("!! buffer allocation failed; nothing is written\n"); return; }
     if ((l16_phys & 0x3f) || l16_phys < RAM_LO || l16_phys + CP_PAGE > RAM_HI) {
@@ -1709,6 +1777,49 @@ static void level16(void)
         cam_dmm_free(handle);
         return;
     }
+#if WORDS_IS_CHECK
+    i64 fd = sys_open(TEST_ROOT "/dev/mem", F_RDONLY_SYNC, 0);
+    if (fd < 0) { puts_("!! /dev/mem open failed "); putnum(fd); puts_("\n== level " RC_STR(LEVEL) " verdict: NOT READY: /dev/mem open failed\n"); cam_dmm_free(handle); return; }
+    u64 lead = l16_phys & 0xfff, maplen = (lead + CP_PAGE + 0xfff) & ~0xfffUL;
+    i64 m = sys_mmap_ro((int)fd, maplen, l16_phys - lead);
+    if (m == -1) { puts_("!! mmap of the buffer failed\n== level " RC_STR(LEVEL) " verdict: NOT READY: mmap failed\n"); sys_close((int)fd); cam_dmm_free(handle); return; }
+    l16_buf = (const u8 *)m + lead;
+
+    int bad = 0;
+    for (u64 k = 0; k < N_GUARDS; k++) {
+        const struct ram_guard *g = &guards[k];
+        const u8 *p = cp_read(g->address, g->len);
+        put32("guard", g->address); puts_(": ");
+        if (!p) { puts_("!! could not be read\n"); bad = 1; continue; }
+        int same = 1;
+        for (u32 j = 0; j < g->len; j++) if (p[j] != g->bytes[j]) same = 0;
+        puts_(same ? "SAME\n" : "!! DIFFERS\n");
+        if (!same) bad = 1;
+    }
+    u32 n_stock = 0, n_target = 0, n_partly = 0;
+    for (u64 i = 0; i < N_WORDS; i++) {
+        const struct ram_word *s = &words[i];
+#ifdef WORDS_ORDERED
+        if (!words_is_first(words, i)) continue;
+        const u8 *st_b = words_net_stock(words, i), *tg_b = words_net_target(words, i);
+#else
+        const u8 *st_b = s->stock, *tg_b = s->changed;
+#endif
+        say_word("site", s);
+        const u8 *p = cp_read(s->address, 4);
+        if (!p) { puts_("!! NOT READ\n"); bad = 1; }
+        else if (bytes4_eq(p, st_b)) { puts_("STOCK\n"); n_stock++; }
+        else if (bytes4_eq(p, tg_b)) { puts_("TARGET\n"); n_target++; }
+#ifdef WORDS_ORDERED
+        else if (words_holds_partly(words, i, p)) { puts_("PARTLY\n"); n_partly++; }
+#endif
+        else { puts_("!! OTHER\n"); bad = 1; }
+    }
+    if (bad) puts_("== level " RC_STR(LEVEL) " verdict: NOT READY: see the lines above\n");
+    else if (!n_target && !n_partly) puts_("== level " RC_STR(LEVEL) " verdict: READY: every guard is as in the file and every site holds the stock bytes\n");
+    else if (!n_stock && !n_partly) puts_("== level " RC_STR(LEVEL) " verdict: APPLIED: every guard is as in the file and every site holds the design's bytes\n");
+    else puts_("== level " RC_STR(LEVEL) " verdict: PARTLY APPLIED: some sites hold the stock bytes, intermediate bytes, or the design's\n");
+#else
     i64 fd = sys_open(TEST_ROOT "/dev/mem", F_RDWR_SYNC, 0);
     if (fd < 0) { puts_("!! /dev/mem open failed "); putnum(fd); puts_("; nothing is written\n"); cam_dmm_free(handle); return; }
     u64 lead = l16_phys & 0xfff, maplen = (lead + CP_PAGE + 0xfff) & ~0xfffUL;
@@ -1729,33 +1840,70 @@ static void level16(void)
     u32 todo = 0;
     for (u64 i = 0; i < N_WORDS; i++) {
         const struct ram_word *s = &words[i];
+#ifdef WORDS_ORDERED
+        if (!words_is_first(words, i)) continue;
+        const u8 *net_from = WORDS_IS_PUTBACK ? words_net_target(words, i) : words_net_stock(words, i);
+        const u8 *net_to = WORDS_IS_PUTBACK ? words_net_stock(words, i) : words_net_target(words, i);
+#else
+        const u8 *net_from = FROM(s), *net_to = TO(s);
+#endif
         say_word("site", s);
-        int st = word_state(s);
-        if (st == 3) { puts_("!! read failed; nothing is written\n"); goto out; }
-        if (st == 0) { puts_("as expected\n"); todo++; }
-        else if (st == 1) puts_("already holds the target bytes\n");
+        const u8 *p = cp_read(s->address, 4);
+        if (!p) { puts_("!! read failed; nothing is written\n"); goto out; }
+        if (bytes4_eq(p, net_from)) { puts_("as expected\n"); todo++; }
+        else if (bytes4_eq(p, net_to)) puts_("already holds the target bytes\n");
+#ifdef WORDS_ORDERED
+        else if (words_holds_partly(words, i, p)) { puts_("partly applied (intermediate bytes)\n"); todo++; }
+#endif
         else { puts_("!! holds neither the earlier nor the new bytes; nothing is written\n"); goto out; }
     }
     if (!todo) { puts_("NOTHING TO DO: every site already holds the target bytes\n"); goto out; }
 
     puts_("pass 2: write, and read each site back\n");
     int failed = 0;
-    for (u64 i = 0; i < N_WORDS && !failed; i++) {
+    for (u64 k = 0; k < N_WORDS && !failed; k++) {
+#ifdef WORDS_ORDERED
+        u64 i = WORDS_IS_PUTBACK ? (N_WORDS - 1 - k) : k;
+#else
+        u64 i = k;
+#endif
         const struct ram_word *s = &words[i];
-        int st = word_state(s);
-        if (st == 3) { say_word("site", s); puts_("!! read failed\n"); failed = 1; break; }
-        if (st == 1) continue;                                      /* was already there in pass 1 */
-        say_word("site", s);
-        if (st != 0) { puts_("!! no longer holds the bytes it held in pass 1\n"); failed = 1; break; }
-        done[i] = 1;                                                /* from here on it counts as touched */
-        if (word_write(s, TO(s))) { puts_("!! write failed\n"); failed = 1; break; }
-        if (word_state(s) != 1) { puts_("!! not as written on read-back\n"); failed = 1; break; }
-        puts_("written and read back\n");
+        const u8 *p = cp_read(s->address, 4);
+        if (!p) { say_word("site", s); puts_("!! read failed\n"); failed = 1; break; }
+        if (bytes4_eq(p, FROM(s))) {
+            say_word("site", s);
+            written[n_written++] = (u32)i;                              /* from here on it counts as touched */
+            if (word_write(s, TO(s))) { puts_("!! write failed\n"); failed = 1; break; }
+            if (word_state(s) != 1) { puts_("!! not as written on read-back\n"); failed = 1; break; }
+            puts_("written and read back\n");
+        }
+#ifdef WORDS_ORDERED
+        else if (word_is_already_or_chained(words, i, p)) {
+            continue;                                                   /* already applied / later (apply) or earlier (putback) chained state */
+        }
+#else
+        else if (bytes4_eq(p, TO(s))) {
+            continue;                                                   /* was already there in pass 1 */
+        }
+#endif
+        else {
+            say_word("site", s);
+            puts_("!! no longer holds the bytes it held in pass 1\n");
+            failed = 1;
+            break;
+        }
     }
     if (!failed) {
         puts_("pass 3: read every site once more\n");
         for (u64 i = 0; i < N_WORDS; i++) {
             const struct ram_word *s = &words[i];
+#ifdef WORDS_ORDERED
+#if WORDS_IS_PUTBACK
+            if (!words_is_first(words, i)) continue;
+#else
+            if (!words_is_last(words, i)) continue;
+#endif
+#endif
             if (word_state(s) != 1) { say_word("site", s); puts_("!! does not hold the target bytes\n"); failed = 1; }
         }
     }
@@ -1763,9 +1911,8 @@ static void level16(void)
 
     puts_("undo: every site this run touched gets its earlier bytes back\n");
     int left = 0;
-    for (u64 i = 0; i < N_WORDS; i++) {
-        const struct ram_word *s = &words[i];
-        if (!done[i]) continue;
+    for (u64 k = n_written; k-- > 0; ) {
+        const struct ram_word *s = &words[written[k]];
         say_word("undo", s);
         if (word_write(s, FROM(s)) || word_state(s) != 0) { puts_("!! NOT PUT BACK\n"); left++; }
         else puts_("put back and read back\n");
@@ -1773,6 +1920,7 @@ static void level16(void)
     puts_(left ? "!! UNDO INCOMPLETE. Cold boot the camera (battery out) before anything else.\n"
                : "NOT DONE: a step failed; every site this run touched was put back\n");
 out:
+#endif
     sys_munmap((void *)m, maplen);
     sys_close((int)fd);
     cam_dmm_free(handle);
@@ -3785,7 +3933,7 @@ static void run(void)
 #if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39
     level15();
 #endif
-#if LEVEL == 16 || LEVEL == 17
+#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 48)
     level16();
 #endif
 #if LEVEL == 18
