@@ -166,7 +166,7 @@ def write_result(data):
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
     verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln and "nothing is written unless" not in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     build = next((ln[6:].strip() for ln in lines if ln.startswith("build ")), None)
     build_ok = WHICH not in STEP_BUILD or build == STEP_BUILD[WHICH]
