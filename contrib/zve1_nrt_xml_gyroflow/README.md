@@ -83,3 +83,15 @@ python3 -B contrib/zve1_nrt_xml_gyroflow/verify_libmpr_3x2_sites.py --body zve1_
 
 Full redacted conformance artifacts, `bionz_clip_check.py`, `repair-nrt-xml`, and prebuilt macOS `OpenGate Studio.app` bundles are maintained at:
 - [jeromykovatana/opengate-studio](https://github.com/jeromykovatana/opengate-studio) (`v0.1.4-alpha`, [`docs/conformance/zve1_202/CONFORMANCE_REPORT.md`](https://github.com/jeromykovatana/opengate-studio/blob/main/docs/conformance/zve1_202/CONFORMANCE_REPORT.md))
+## Offline check for new recordings
+
+Install PyAV (`python -m pip install av`) and run this from the repository root with a copy of the MP4:
+
+```sh
+python contrib/zve1_nrt_xml_gyroflow/check_clip_metadata.py C0001.MP4
+```
+
+The checker also reads `C0001M01.XML` next to the MP4 when available. Use `--xml PATH` to select a different sidecar.
+The JSON report compares the video stream dimensions with the sidecar and calculates average video bitrate from video packet bytes and video stream duration.
+A sidecar mismatch is reported even when the MP4 contains video packets. A clip with no video packets exits with status 1.
+Use a full decode or `check_clip_bands.py` to inspect picture integrity, and open the original MP4 in Gyroflow to verify usable gyro data.
