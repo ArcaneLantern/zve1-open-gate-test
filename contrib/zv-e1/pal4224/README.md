@@ -2,7 +2,7 @@
 
 What this folder is: the generators and checks behind the `..._pal25` launchers and the `N16` / `A5` / `B5` libraries. The pinned binaries themselves are in
 `windows/tools/camera_tests/CT6_memory_read_check/helper_zv/`; everything here regenerates their headers from the firmware and from your own read-only dump.
-Tested on one PAL ZV-E1 (2026-11-28 / 29): clean 4224 × 2816 clips at 25p in all four SteadyShot settings. Not run on an NTSC camera.
+Tested on one PAL ZV-E1 (2026-11-28 / 29): clean 4224 × 2816 clips at 25p in all four SteadyShot settings. Independent NTSC observations are below.
 
 | File | What it does |
 |---|---|
@@ -31,7 +31,17 @@ SteadyShot Active: `A5` / `B5` patch both the normal mode and its Active mode so
 
 The band starts at row 2662.4: 14,057,472 bytes at 5,280 bytes per row (1.25 bytes per pixel × 4224).
 
+## NTSC field reports
+
+These are observations on individual cameras and clips at 23.976p.
+
+| Recording format | Observed result |
+|---|---|
+| XAVC S 4K (AVC), SteadyShot Off | Recorded 4224 × 2816, 4:2:2 10-bit at 299.8 Mbps. The tester played it on a computer. A subsequent 30p attempt crashed the camera. [Tester's report](https://github.com/ArcaneLantern/zve1-open-gate-test/issues/13#issuecomment-7257648416) |
+| XAVC HS 4K (HEVC), ZV-E1 2.02 | C6748 decoded 408 frames at 4224 × 2816, 4:2:2 10-bit, with an average video bitrate of approximately 300 Mbps. The sidecar reports 3840 × 2160. Gyroflow 1.7.1 read the MP4 and produced a trajectory for all 408 frames. The exact activator revision was not recorded. [Tester's report](https://github.com/ArcaneLantern/zve1-open-gate-test/issues/13#issuecomment-7376395555) |
+| XAVC S-I 4K (AVC Intra), ZV-E1 2.02 | C6749 declared 4224 × 2816 in the MP4 header and contained zero samples. The state immediately before recording was not independently verified. [Tester's report](https://github.com/ArcaneLantern/zve1-open-gate-test/issues/14#issuecomment-7376402970) |
+
 ## Limits
 
-25p on a PAL camera; the NTSC steps (`H5`, `B5`) are the same design for `0x8c0` / `0x28c0` and have not run on an NTSC camera. Do not play the clips on the camera (it hung once).
+The PAL validation above covers 25p. The NTSC field reports do not establish which SteadyShot options beyond Off work or whether long recordings are stable. Do not play the clips on the camera (it hung once).
 Shoot 4K only. The longest take tried was 60 s.
